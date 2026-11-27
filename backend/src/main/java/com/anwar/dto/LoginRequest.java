@@ -1,4 +1,4 @@
-package com.anwar.backend.dto;
+package com.anwar.dto;
 
 import lombok.Data;
 
@@ -7,5 +7,5 @@ public class LoginRequest {
 
     private String username;
     private String password;
-    
+
 }

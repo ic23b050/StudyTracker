@@ -1,7 +1,7 @@
-package com.anwar.backend.config;
+package com.anwar.config;
 
-import com.anwar.backend.service.CustomUserDetailsService;
-import com.anwar.backend.service.JwtService;
+import com.anwar.service.CustomUserDetailsService;
+import com.anwar.service.JwtService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -15,12 +15,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 
-
 import lombok.extern.slf4j.Slf4j;
 
 @Component
 @Slf4j
-public class JwtAuthenticationFilter extends OncePerRequestFilter{
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Autowired
     private JwtService jwtService;
@@ -32,18 +31,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         // Extract JWT from the request header
-     try {
-       String jwt = parseJwt(request);
-        if (jwt != null && jwtService.validateToken(jwt)) {
-           final String username = jwtService.getUsernameFromToken(jwt);
-           final UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-           UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
-                   userDetails, null, userDetails.getAuthorities());
-                   authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                   SecurityContextHolder.getContext().setAuthentication(authenticationToken);
-        }
-            } catch (Exception e) {
-        log.error("Cannot set user authentication: {}", e.getMessage());
+        try {
+            String jwt = parseJwt(request);
+            if (jwt != null && jwtService.validateToken(jwt)) {
+                final String username = jwtService.getUsernameFromToken(jwt);
+                final UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
+                        userDetails, null, userDetails.getAuthorities());
+                authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+            }
+        } catch (Exception e) {
+            log.error("Cannot set user authentication: {}", e.getMessage());
         }
         filterChain.doFilter(request, response);
     }
@@ -56,5 +55,4 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
         return null;
     }
 
-    
 }

@@ -1,4 +1,4 @@
-package com.anwar.backend.service;
+package com.anwar.service;
 
 import java.util.Optional;
 
@@ -7,8 +7,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import com.anwar.backend.entity.User;
-import com.anwar.backend.repository.UserRepository;
+import com.anwar.entity.User;
+import com.anwar.repository.UserRepository;
 
 @Service
 public class CustomUserDetailsService implements UserDetailsService {

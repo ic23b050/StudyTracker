@@ -1,6 +1,6 @@
-package com.anwar.backend.repository;
+package com.anwar.repository;
 
-import com.anwar.backend.entity.Task;
+import com.anwar.entity.Task;
 
 import java.util.List;
 
@@ -14,7 +14,6 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findByUserUsername(String username);
 
     Optional<Task> findByIdAndUserUsername(
-        Long id,
-        String username
-);
+            Long id,
+            String username);
 }

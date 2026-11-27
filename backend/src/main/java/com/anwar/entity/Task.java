@@ -1,4 +1,4 @@
-package com.anwar.backend.entity;
+package com.anwar.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,7 +14,7 @@ import lombok.Setter;
 
 import java.sql.Date;
 
-import com.anwar.backend.enums.Priority;
+import com.anwar.enums.Priority;
 
 @Entity
 @Getter

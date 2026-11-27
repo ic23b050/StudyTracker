@@ -1,4 +1,4 @@
-package com.anwar.backend.enums;
+package com.anwar.enums;
 
 public enum Priority {
     LOW,

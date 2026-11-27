@@ -1,4 +1,4 @@
-package com.anwar.backend.entity;
+package com.anwar.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -28,5 +28,5 @@ public class User {
     @Column(unique = true)
     private String username;
     private String password;
-    
+
 }

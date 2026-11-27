@@ -1,4 +1,4 @@
-package com.anwar.backend.service;
+package com.anwar.service;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
@@ -27,22 +27,22 @@ public class JwtService {
     @PostConstruct
     public void init() {
         // Initialize the secret key
-        this.key =Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+        this.key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
-    
+
     public String generateToken(String username) {
         return Jwts.builder()
-            .subject(username)
-            .issuedAt(new Date())
-            .expiration(new Date(System.currentTimeMillis() + jwtExpirationInMs))
-            .signWith(key)
-            .compact();
+                .subject(username)
+                .issuedAt(new Date())
+                .expiration(new Date(System.currentTimeMillis() + jwtExpirationInMs))
+                .signWith(key)
+                .compact();
     }
 
     public String getUsernameFromToken(String token) {
         return Jwts.parser().verifyWith(key).build()
-        .parseSignedClaims(token)
-        .getPayload().getSubject();
+                .parseSignedClaims(token)
+                .getPayload().getSubject();
     }
 
     public boolean validateToken(String token) {
