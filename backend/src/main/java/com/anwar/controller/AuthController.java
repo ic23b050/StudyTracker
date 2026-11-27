@@ -4,7 +4,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.anwar.dto.LoginRequest;
 import com.anwar.entity.User;
@@ -18,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import com.anwar.service.JwtService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.security.core.userdetails.UserDetails;
-import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.CREATED;
 import org.springframework.security.authentication.BadCredentialsException;
 

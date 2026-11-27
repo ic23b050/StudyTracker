@@ -1,5 +1,8 @@
 package com.anwar.config;
 
+import com.anwar.service.CustomUserDetailsService;
+import com.anwar.service.JwtService;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -29,12 +32,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    public JwtAuthenticationFilter authenticationJwtTokenFilter() {
-        return new JwtAuthenticationFilter();
+    public JwtAuthenticationFilter authenticationJwtTokenFilter(JwtService jwtService,
+            CustomUserDetailsService userDetailsService) {
+        return new JwtAuthenticationFilter(jwtService, userDetailsService);
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService,
+            CustomUserDetailsService userDetailsService) throws Exception {
 
         http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -47,7 +52,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/auth/register", "/auth/login").permitAll()
                         .anyRequest().authenticated());
-        http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(authenticationJwtTokenFilter(jwtService, userDetailsService),
+                UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 

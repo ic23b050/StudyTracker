@@ -10,11 +10,9 @@ import com.anwar.exception.TaskNotFoundException;
 import com.anwar.dto.UpdatePriorityRequest;
 import com.anwar.exception.InvalidRequestException;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-import com.anwar.enums.Priority;
 
 import java.sql.Date;
 import java.util.List;
@@ -25,11 +23,14 @@ import java.util.Map;
 @CrossOrigin(origins = "http://localhost:5173")
 public class TaskController {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
 
-    @Autowired
-    private TaskRepository taskRepository;
+    private final TaskRepository taskRepository;
+
+    public TaskController(UserRepository userRepository, TaskRepository taskRepository) {
+        this.userRepository = userRepository;
+        this.taskRepository = taskRepository;
+    }
 
     private String getCurrentUsername() {
         return SecurityContextHolder.getContext()
