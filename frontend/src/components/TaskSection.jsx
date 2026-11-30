@@ -12,11 +12,9 @@ function TaskSection({
   error,
   priority,
   setPriority,
-  handlePriorityChange,
   onPriorityChange,
   dueDate,
   setDueDate,
-  handleDueDateChange,
   onDueDateChange,
 }) {
   return (
