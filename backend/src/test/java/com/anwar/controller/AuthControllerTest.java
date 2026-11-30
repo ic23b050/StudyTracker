@@ -2,6 +2,7 @@ package com.anwar.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -21,6 +22,7 @@ import com.anwar.service.CustomUserDetailsService;
 import com.anwar.service.JwtService;
 import java.util.Optional;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -39,7 +41,8 @@ import org.springframework.test.web.servlet.MockMvc;
   SecurityConfig.class,
   JwtAuthenticationEntryPoint.class,
   GlobalExceptionHandler.class,
-  AuthService.class
+  AuthService.class,
+  CustomUserDetailsService.class
 })
 public class AuthControllerTest {
   @Autowired private MockMvc mockMvc;
@@ -50,7 +53,10 @@ public class AuthControllerTest {
 
   @MockitoBean private JwtService jwtService;
 
-  @MockitoBean private CustomUserDetailsService userDetailsService;
+  @BeforeEach
+  void configurePasswordEncoder() {
+    when(passwordEncoder.encode(anyString())).thenReturn("test-encoded-password");
+  }
 
   @Test
   void loginWithWrongPasswordReturnsUnauthorized() throws Exception {
@@ -108,7 +114,6 @@ public class AuthControllerTest {
         .andExpect(jsonPath("$.detail").value("Invalid username or password."));
 
     verify(userRepository).findByUsername("unknown-user");
-    verifyNoInteractions(passwordEncoder);
     verifyNoInteractions(jwtService);
   }
 
