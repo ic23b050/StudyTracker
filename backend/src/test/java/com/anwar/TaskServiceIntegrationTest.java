@@ -28,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
       "jwt.secret=test-only-signing-secret-that-is-longer-than-32-bytes",
       "jwt.expiration=3600000",
       "spring.datasource.password=test",
-      "spring.jpa.hibernate.ddl-auto=create-drop"
+      "spring.jpa.hibernate.ddl-auto=validate"
     })
 @Import(BackendApplicationTests.DatabaseConfiguration.class)
 @Transactional
@@ -57,12 +57,16 @@ class TaskServiceIntegrationTest {
 
     Task bobTask = new Task();
     bobTask.setTitle("Read two chapters of a book");
+    bobTask.setCompleted(false);
+    bobTask.setPriority(Priority.HIGH);
     bobTask.setUser(bob);
     Task savedBobTask = taskRepository.save(bobTask);
 
     Task aliceTask = new Task();
     aliceTask.setTitle("Complete the assignment");
     aliceTask.setUser(alice);
+    aliceTask.setCompleted(true);
+    aliceTask.setPriority(Priority.MEDIUM);
     Task savedAliceTask = taskRepository.save(aliceTask);
 
     entityManager.flush();
@@ -92,6 +96,7 @@ class TaskServiceIntegrationTest {
     bobTask.setTitle("Bob's Task");
     bobTask.setCompleted(false);
     bobTask.setUser(bob);
+    bobTask.setPriority(Priority.MEDIUM);
     Task savedBobTask = taskRepository.save(bobTask);
     Long bobTaskId = savedBobTask.getId();
 
@@ -156,6 +161,7 @@ class TaskServiceIntegrationTest {
     task.setTitle("Alice's task");
     task.setCompleted(false);
     task.setUser(savedAlice);
+    task.setPriority(Priority.HIGH);
 
     Task savedTask = taskRepository.save(task);
     Long taskId = savedTask.getId();
@@ -200,6 +206,7 @@ class TaskServiceIntegrationTest {
     bobTask.setTitle("Bob's task");
     bobTask.setCompleted(false);
     bobTask.setUser(savedBob);
+    bobTask.setPriority(Priority.HIGH);
 
     Task savedBobTask = taskRepository.save(bobTask);
     Long bobTaskId = savedBobTask.getId();
