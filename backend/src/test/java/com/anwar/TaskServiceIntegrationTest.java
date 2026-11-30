@@ -143,4 +143,79 @@ class TaskServiceIntegrationTest {
     assertEquals(Boolean.FALSE, reloadedTask.getCompleted());
     assertEquals(aliceId, reloadedTask.getUser().getId());
   }
+
+  @Test
+  void ownerCanToggleOwnTaskAndChangeIsPersisted() {
+    // Arrange
+    User alice = new User();
+    alice.setUsername("alice-" + UUID.randomUUID());
+    alice.setPassword("password-hash");
+    User savedAlice = userRepository.save(alice);
+
+    Task task = new Task();
+    task.setTitle("Alice's task");
+    task.setCompleted(false);
+    task.setUser(savedAlice);
+
+    Task savedTask = taskRepository.save(task);
+    Long taskId = savedTask.getId();
+    Long aliceId = savedAlice.getId();
+    String aliceUsername = savedAlice.getUsername();
+
+    entityManager.flush();
+    entityManager.clear();
+
+    // Act
+    taskService.toggleCompletionForUser(aliceUsername, taskId);
+
+    entityManager.flush();
+    entityManager.clear();
+
+    // Assert
+    Task reloadedTask = taskRepository.findById(taskId).orElseThrow();
+
+    assertEquals(Boolean.TRUE, reloadedTask.getCompleted());
+    assertEquals(aliceId, reloadedTask.getUser().getId());
+  }
+
+  @Test
+  void userCannotDeleteAnotherUsersTask() {
+    // Arrange
+    User alice = new User();
+    alice.setUsername("alice-" + UUID.randomUUID());
+    alice.setPassword("password-hash");
+    User savedAlice = userRepository.save(alice);
+
+    User bob = new User();
+    bob.setUsername("bob-" + UUID.randomUUID());
+    bob.setPassword("password-hash");
+    User savedBob = userRepository.save(bob);
+
+    Task bobTask = new Task();
+    bobTask.setTitle("Bob's task");
+    bobTask.setCompleted(false);
+    bobTask.setUser(savedBob);
+
+    Task savedBobTask = taskRepository.save(bobTask);
+    Long bobTaskId = savedBobTask.getId();
+    Long bobId = savedBob.getId();
+    String aliceUsername = savedAlice.getUsername();
+
+    entityManager.flush();
+    entityManager.clear();
+
+    // Act and assert rejection
+    assertThrows(
+        TaskNotFoundException.class, () -> taskService.deleteTaskForUser(aliceUsername, bobTaskId));
+
+    entityManager.flush();
+    entityManager.clear();
+
+    // Assert Bob's task still exists and is unchanged
+    Task reloadedBobTask = taskRepository.findById(bobTaskId).orElseThrow();
+
+    assertEquals(bobId, reloadedBobTask.getUser().getId());
+    assertEquals("Bob's task", reloadedBobTask.getTitle());
+    assertEquals(Boolean.FALSE, reloadedBobTask.getCompleted());
+  }
 }
