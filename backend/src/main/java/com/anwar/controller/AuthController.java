@@ -5,6 +5,7 @@ import static org.springframework.http.HttpStatus.CREATED;
 import com.anwar.dto.LoginRequest;
 import com.anwar.dto.RegisterRequest;
 import com.anwar.service.AuthService;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,7 +25,7 @@ public class AuthController {
   private final AuthService authService;
 
   @PostMapping("/register")
-  public ResponseEntity<Void> register(@RequestBody RegisterRequest request) {
+  public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request) {
 
     authService.registerUser(request.getUsername(), request.getPassword());
 

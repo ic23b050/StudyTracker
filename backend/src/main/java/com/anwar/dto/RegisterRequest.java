@@ -1,5 +1,6 @@
 package com.anwar.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -9,6 +10,9 @@ import lombok.Setter;
 @NoArgsConstructor
 public class RegisterRequest {
 
-    private String username;
-    private String password;
+  @NotBlank(message = "Username is required.")
+  private String username;
+
+  @NotBlank(message = "Password is required.")
+  private String password;
 }

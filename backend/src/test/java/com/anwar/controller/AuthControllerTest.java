@@ -20,7 +20,11 @@ import com.anwar.service.AuthService;
 import com.anwar.service.CustomUserDetailsService;
 import com.anwar.service.JwtService;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -200,5 +204,54 @@ public class AuthControllerTest {
     assertEquals("new-user", submittedUser.getUsername());
     assertEquals("encoded-password", submittedUser.getPassword());
     verifyNoInteractions(jwtService);
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("invalidRegistrationRequests")
+  void invalidRegistrationReturnsBadRequest(
+      String scenario, String body, String invalidField, String expectedMessage) throws Exception {
+
+    mockMvc
+        .perform(post("/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.status").value(400))
+        .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+        .andExpect(jsonPath("$.errors." + invalidField).value(expectedMessage));
+
+    verifyNoInteractions(userRepository, passwordEncoder, jwtService);
+  }
+
+  static Stream<Arguments> invalidRegistrationRequests() {
+    return Stream.of(
+        Arguments.of(
+            "Rejects missing username",
+            "{\"password\":\"valid-test-password\"}",
+            "username",
+            "Username is required."),
+        Arguments.of(
+            "Rejects empty username",
+            "{\"username\":\"\",\"password\":\"valid-test-password\"}",
+            "username",
+            "Username is required."),
+        Arguments.of(
+            "Rejects whitespace-only username",
+            "{\"username\":\"   \",\"password\":\"valid-test-password\"}",
+            "username",
+            "Username is required."),
+        Arguments.of(
+            "Rejects missing password",
+            "{\"username\":\"valid-user\"}",
+            "password",
+            "Password is required."),
+        Arguments.of(
+            "Rejects empty password",
+            "{\"username\":\"valid-user\",\"password\":\"\"}",
+            "password",
+            "Password is required."),
+        Arguments.of(
+            "Rejects whitespace-only password",
+            "{\"username\":\"valid-user\",\"password\":\"   \"}",
+            "password",
+            "Password is required."));
   }
 }
