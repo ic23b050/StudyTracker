@@ -2,9 +2,11 @@ package com.anwar;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.anwar.entity.Task;
 import com.anwar.entity.User;
+import com.anwar.exception.TaskNotFoundException;
 import com.anwar.repository.TaskRepository;
 import com.anwar.repository.UserRepository;
 import com.anwar.service.TaskService;
@@ -67,5 +69,41 @@ class TaskServiceIntegrationTest {
     assertEquals(1, tasksForAlice.size());
     assertEquals(savedAliceTask.getId(), tasksForAlice.get(0).getId());
     assertFalse(tasksForAlice.stream().anyMatch(task -> task.getId().equals(savedBobTask.getId())));
+  }
+
+  @Test
+  void userCannotToggleAnotherUsersTask() {
+    // Arrange
+    User alice = new User();
+    alice.setUsername("alice-" + UUID.randomUUID());
+    alice.setPassword("password-hash");
+    userRepository.save(alice);
+
+    User bob = new User();
+    bob.setUsername("bob-" + UUID.randomUUID());
+    bob.setPassword("password-hash1");
+    userRepository.save(bob);
+
+    Task bobTask = new Task();
+    bobTask.setTitle("Bob's Task");
+    bobTask.setCompleted(false);
+    bobTask.setUser(bob);
+    Task savedBobTask = taskRepository.save(bobTask);
+    Long bobTaskId = savedBobTask.getId();
+
+    entityManager.flush();
+    entityManager.clear();
+
+    // Act and assert
+    assertThrows(
+        TaskNotFoundException.class,
+        () -> taskService.toggleCompletionForUser(alice.getUsername(), bobTaskId));
+
+    entityManager.flush();
+    entityManager.clear();
+
+    Task reloadedBobTask = taskRepository.findById(bobTaskId).orElseThrow();
+
+    assertEquals(Boolean.FALSE, reloadedBobTask.getCompleted());
   }
 }
