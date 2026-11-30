@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import API from "../services/api.js";
 
 export default function useTasks(token) {
@@ -8,6 +8,7 @@ export default function useTasks(token) {
   const [error, setError] = useState(null);
   const [priority, setPriority] = useState("MEDIUM");
   const [dueDate, setDueDate] = useState("");
+  const pendingCompletionIds = useRef(new Set());
 
   const fetchTasks = () => {
     setLoading(true);
@@ -65,24 +66,48 @@ export default function useTasks(token) {
       });
   };
 
-  const handleToggle = (id) => {
-    let previousTask;
+  const handleToggle = async (id) => {
+    if (pendingCompletionIds.current.has(id)) return;
 
-    // optimistic update + capture old value
+    const previousTask = tasks.find((task) => task.id === id);
+    if (!previousTask) return;
+
+    const completed = !previousTask.completed;
+
+    pendingCompletionIds.current.add(id);
+    setError(null);
+
+    // Optimistically update only completion.
     setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id === id) {
-          previousTask = t; // store original
-          return { ...t, completed: !t.completed };
-        }
-        return t;
-      }),
+      prev.map((task) => (task.id === id ? { ...task, completed } : task)),
     );
 
-    API.put(`/tasks/${id}`).catch(() => {
-      // rollback using exact previous value
-      setTasks((prev) => prev.map((t) => (t.id === id ? previousTask : t)));
-    });
+    try {
+      const response = await API.put(`/tasks/${id}/completion`, {
+        completed,
+      });
+
+      // Merge only completion, not potentially stale task fields.
+      setTasks((prev) =>
+        prev.map((task) =>
+          task.id === id
+            ? { ...task, completed: response.data.completed }
+            : task,
+        ),
+      );
+    } catch {
+      setTasks((prev) =>
+        prev.map((task) =>
+          task.id === id
+            ? { ...task, completed: previousTask.completed }
+            : task,
+        ),
+      );
+
+      setError("Failed to update task completion.");
+    } finally {
+      pendingCompletionIds.current.delete(id);
+    }
   };
 
   const handleDelete = (id) => {

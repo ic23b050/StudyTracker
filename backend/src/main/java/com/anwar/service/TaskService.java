@@ -52,9 +52,11 @@ public class TaskService {
   }
 
   @Transactional
-  public Task toggleCompletionForUser(String username, Long taskId) {
+  public Task updateCompletionForUser(String username, Long taskId, boolean completed) {
+
     Task task = findOwnedTask(username, taskId);
-    task.setCompleted(!task.getCompleted());
+    task.setCompleted(completed);
+
     return taskRepository.save(task);
   }
 

@@ -191,7 +191,10 @@ public class TaskControllerTest {
 
     // Act and assert
     mockMvc
-        .perform(put("/tasks/10"))
+        .perform(
+            put("/tasks/10/completion")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"completed\":true}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(10))
         .andExpect(jsonPath("$.title").value("Complete assignment"))
@@ -225,7 +228,10 @@ public class TaskControllerTest {
 
     // Act and assert
     mockMvc
-        .perform(put("/tasks/10"))
+        .perform(
+            put("/tasks/10/completion")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"completed\":false}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(10))
         .andExpect(jsonPath("$.title").value("Complete assignment"))
@@ -247,7 +253,10 @@ public class TaskControllerTest {
 
     // Act and assert
     mockMvc
-        .perform(put("/tasks/99"))
+        .perform(
+            put("/tasks/99/completion")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"completed\":true}"))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("TASK_NOT_FOUND"))
         .andExpect(jsonPath("$.status").value(404))

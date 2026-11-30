@@ -2,6 +2,7 @@ package com.anwar.controller;
 
 import com.anwar.dto.CreateTaskRequest;
 import com.anwar.dto.TaskResponse;
+import com.anwar.dto.UpdateCompletionRequest;
 import com.anwar.dto.UpdateDueDateRequest;
 import com.anwar.dto.UpdatePriorityRequest;
 import com.anwar.entity.Task;
@@ -50,11 +51,14 @@ public class TaskController {
     return toTaskResponse(savedTask);
   }
 
-  // Toggle the completion status of a task for the current user.
-  @PutMapping("/{id}")
-  public ResponseEntity<TaskResponse> toggleCompletion(@PathVariable Long id) {
+  // Change the completion status of a task for the current user.
+  @PutMapping("/{id}/completion")
+  public ResponseEntity<TaskResponse> updateCompletion(
+      @PathVariable Long id, @Valid @RequestBody UpdateCompletionRequest request) {
 
-    Task task = taskService.toggleCompletionForUser(getCurrentUsername(), id);
+    Task task =
+        taskService.updateCompletionForUser(getCurrentUsername(), id, request.getCompleted());
+
     return ResponseEntity.ok(toTaskResponse(task));
   }
 

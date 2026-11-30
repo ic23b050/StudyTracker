@@ -76,7 +76,7 @@ class TaskServiceIntegrationTest {
   }
 
   @Test
-  void userCannotToggleAnotherUsersTask() {
+  void userCannotUpdateCompletionOfAnotherUsersTask() {
     // Arrange
     User alice = new User();
     alice.setUsername("alice-" + UUID.randomUUID());
@@ -101,7 +101,7 @@ class TaskServiceIntegrationTest {
     // Act and assert
     assertThrows(
         TaskNotFoundException.class,
-        () -> taskService.toggleCompletionForUser(alice.getUsername(), bobTaskId));
+        () -> taskService.updateCompletionForUser(alice.getUsername(), bobTaskId, true));
 
     entityManager.flush();
     entityManager.clear();
@@ -145,7 +145,7 @@ class TaskServiceIntegrationTest {
   }
 
   @Test
-  void ownerCanToggleOwnTaskAndChangeIsPersisted() {
+  void settingCompletionToTrueTwiceKeepsTaskCompleted() {
     // Arrange
     User alice = new User();
     alice.setUsername("alice-" + UUID.randomUUID());
@@ -166,7 +166,12 @@ class TaskServiceIntegrationTest {
     entityManager.clear();
 
     // Act
-    taskService.toggleCompletionForUser(aliceUsername, taskId);
+    taskService.updateCompletionForUser(aliceUsername, taskId, true);
+
+    entityManager.flush();
+    entityManager.clear();
+
+    taskService.updateCompletionForUser(aliceUsername, taskId, true);
 
     entityManager.flush();
     entityManager.clear();
