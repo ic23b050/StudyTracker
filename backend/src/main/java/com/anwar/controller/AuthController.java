@@ -5,6 +5,7 @@ import static org.springframework.http.HttpStatus.CREATED;
 import com.anwar.dto.LoginRequest;
 import com.anwar.dto.RegisterRequest;
 import com.anwar.service.AuthService;
+import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -18,12 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/auth")
 @CrossOrigin(origins = "http://localhost:5173")
+@AllArgsConstructor
 public class AuthController {
   private final AuthService authService;
-
-  AuthController(AuthService authService) {
-    this.authService = authService;
-  }
 
   @PostMapping("/register")
   public ResponseEntity<Void> register(@RequestBody RegisterRequest request) {

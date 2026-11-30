@@ -7,6 +7,7 @@ import com.anwar.dto.UpdatePriorityRequest;
 import com.anwar.entity.Task;
 import com.anwar.service.TaskService;
 import java.util.List;
+import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
@@ -14,13 +15,10 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/tasks")
 @CrossOrigin(origins = "http://localhost:5173")
+@AllArgsConstructor
 public class TaskController {
 
   private final TaskService taskService;
-
-  public TaskController(TaskService taskService) {
-    this.taskService = taskService;
-  }
 
   private String getCurrentUsername() {
     return SecurityContextHolder.getContext().getAuthentication().getName();
