@@ -11,7 +11,10 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler
                 extends ResponseEntityExceptionHandler {
@@ -92,5 +95,26 @@ public class GlobalExceptionHandler
                                 headers,
                                 status,
                                 request);
+        }
+
+        @ExceptionHandler(Exception.class)
+        public ProblemDetail handleUnexpectedException(
+                        Exception exception,
+                        HttpServletRequest request) {
+
+                log.error(
+                                "Unexpected error while handling {} {}",
+                                request.getMethod(),
+                                request.getRequestURI(),
+                                exception);
+
+                ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                                HttpStatus.INTERNAL_SERVER_ERROR,
+                                "An unexpected error occurred. Please try again later.");
+
+                problem.setTitle("Internal Server Error");
+                problem.setProperty("code", "INTERNAL_SERVER_ERROR");
+
+                return problem;
         }
 }

@@ -136,10 +136,12 @@ export default function useTasks(token) {
     );
 
     // API call
-    API.put(`/tasks/${id}/dueDate`, { dueDate: dateWithoutTime }).catch(() => {
-      // rollback if error
-      setTasks((prev) => prev.map((t) => (t.id === id ? previousTask : t)));
-    });
+    API.put(`/tasks/${id}/dueDate`, { dueDate: dateWithoutTime || null }).catch(
+      () => {
+        // rollback if error
+        setTasks((prev) => prev.map((t) => (t.id === id ? previousTask : t)));
+      },
+    );
   };
 
   return {

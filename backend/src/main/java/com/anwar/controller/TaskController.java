@@ -1,131 +1,85 @@
 package com.anwar.controller;
 
-import com.anwar.entity.Task;
-import com.anwar.repository.TaskRepository;
-import com.anwar.repository.UserRepository;
-import com.anwar.entity.User;
-import com.anwar.dto.TaskResponse;
 import com.anwar.dto.CreateTaskRequest;
-import com.anwar.exception.TaskNotFoundException;
+import com.anwar.dto.TaskResponse;
+import com.anwar.dto.UpdateDueDateRequest;
 import com.anwar.dto.UpdatePriorityRequest;
-import com.anwar.exception.InvalidRequestException;
-
+import com.anwar.entity.Task;
+import com.anwar.service.TaskService;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-
-import java.sql.Date;
-import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/tasks")
 @CrossOrigin(origins = "http://localhost:5173")
 public class TaskController {
 
-    private final UserRepository userRepository;
+  private final TaskService taskService;
 
-    private final TaskRepository taskRepository;
+  public TaskController(TaskService taskService) {
+    this.taskService = taskService;
+  }
 
-    public TaskController(UserRepository userRepository, TaskRepository taskRepository) {
-        this.userRepository = userRepository;
-        this.taskRepository = taskRepository;
-    }
+  private String getCurrentUsername() {
+    return SecurityContextHolder.getContext().getAuthentication().getName();
+  }
 
-    private String getCurrentUsername() {
-        return SecurityContextHolder.getContext()
-                .getAuthentication()
-                .getName();
-    }
+  private TaskResponse toTaskResponse(Task task) {
+    return new TaskResponse(
+        task.getId(),
+        task.getTitle(),
+        task.getCompleted(),
+        task.getPriority(),
+        task.getDueDate() == null ? null : task.getDueDate().toLocalDate());
+  }
 
-    private TaskResponse toTaskResponse(Task task) {
-        return new TaskResponse(
-                task.getId(),
-                task.getTitle(),
-                task.getCompleted(),
-                task.getPriority(),
-                task.getDueDate());
-    }
+  // Get all tasks for the current user.
+  @GetMapping
+  public List<TaskResponse> getAllTasks() {
 
-    @GetMapping
-    public List<TaskResponse> getAllTasks() {
+    return taskService.getTasksForUser(getCurrentUsername()).stream()
+        .map(this::toTaskResponse)
+        .toList();
+  }
 
-        return taskRepository.findByUserUsername(getCurrentUsername())
-                .stream()
-                .map(this::toTaskResponse)
-                .toList();
-    }
+  // Create a new task for the current user.
+  @PostMapping
+  public TaskResponse createTask(@RequestBody CreateTaskRequest request) {
+    Task savedTask = taskService.createTaskForUser(getCurrentUsername(), request);
+    return toTaskResponse(savedTask);
+  }
 
-    @PostMapping
-    public TaskResponse createTask(@RequestBody CreateTaskRequest request) {
-        Task task = new Task();
-        task.setTitle(request.getTitle());
-        task.setPriority(request.getPriority());
-        task.setDueDate(request.getDueDate());
-        task.setCompleted(false);
+  // Toggle the completion status of a task for the current user.
+  @PutMapping("/{id}")
+  public ResponseEntity<TaskResponse> toggleCompletion(@PathVariable Long id) {
 
-        User user = userRepository.findByUsername(getCurrentUsername())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        task.setUser(user);
+    Task task = taskService.toggleCompletionForUser(getCurrentUsername(), id);
+    return ResponseEntity.ok(toTaskResponse(task));
+  }
 
-        Task savedTask = taskRepository.save(task);
-        return toTaskResponse(savedTask);
-    }
+  // Delete a task for the current user.
+  @DeleteMapping("/{id}")
+  public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
+    taskService.deleteTaskForUser(getCurrentUsername(), id);
+    return ResponseEntity.noContent().build();
+  }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<TaskResponse> toggleCompletion(@PathVariable Long id) {
+  // Update the priority of a task for the current user
+  @PutMapping("/{id}/priority")
+  public ResponseEntity<TaskResponse> updatePriority(
+      @PathVariable Long id, @RequestBody UpdatePriorityRequest request) {
+    Task task = taskService.updatePriorityForUser(getCurrentUsername(), id, request.getPriority());
+    return ResponseEntity.ok(toTaskResponse(task));
+  }
 
-        return taskRepository.findByIdAndUserUsername(id, getCurrentUsername())
-                .map(task -> {
-                    task.setCompleted(!task.getCompleted());
-                    Task savedTask = taskRepository.save(task);
-                    return ResponseEntity.ok(toTaskResponse(savedTask));
-                })
-                .orElseThrow(() -> new TaskNotFoundException());
-    }
+  // Update the due date of a task for the current user
+  @PutMapping("/{id}/dueDate")
+  public ResponseEntity<TaskResponse> updateDueDate(
+      @PathVariable Long id, @RequestBody UpdateDueDateRequest request) {
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
-        return taskRepository.findByIdAndUserUsername(id, getCurrentUsername())
-                .map(task -> {
-                    taskRepository.delete(task);
-                    return ResponseEntity.noContent().<Void>build();
-                })
-                .orElseThrow(() -> new TaskNotFoundException());
-    }
-
-    @PutMapping("/{id}/priority")
-    public ResponseEntity<TaskResponse> updatePriority(
-            @PathVariable Long id,
-            @RequestBody UpdatePriorityRequest request) {
-        if (request.getPriority() == null) {
-            throw new InvalidRequestException("Priority is required.");
-        }
-
-        return taskRepository.findByIdAndUserUsername(id, getCurrentUsername())
-                .map(task -> {
-                    task.setPriority(request.getPriority());
-                    Task savedTask = taskRepository.save(task);
-                    return ResponseEntity.ok(toTaskResponse(savedTask));
-                })
-                .orElseThrow(() -> new TaskNotFoundException());
-    }
-
-    @PutMapping("/{id}/dueDate")
-    public ResponseEntity<TaskResponse> updateDueDate(@PathVariable Long id, @RequestBody Map<String, String> body) {
-        String dueDate = body.get("dueDate");
-
-        return taskRepository.findByIdAndUserUsername(id, getCurrentUsername())
-                .map(task -> {
-                    if (dueDate == null || dueDate.isEmpty()) {
-                        task.setDueDate(null);
-                    } else {
-                        task.setDueDate(Date.valueOf(dueDate));
-                    }
-                    Task savedTask = taskRepository.save(task);
-                    return ResponseEntity.ok(toTaskResponse(savedTask));
-                })
-                .orElseThrow(() -> new TaskNotFoundException());
-    }
-
+    Task task = taskService.updateDueDateForUser(getCurrentUsername(), id, request.getDueDate());
+    return ResponseEntity.ok(toTaskResponse(task));
+  }
 }

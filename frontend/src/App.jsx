@@ -39,7 +39,9 @@ function App() {
   const completedTasks = tasks.filter((task) => task.completed).length;
   const openTasks = totalTasks - completedTasks;
   const [showRegister, setShowRegister] = React.useState(false);
+
   const handleToggleMode = () => {
+    // This function toggles the showRegister state and clears any error messages.
     setShowRegister((prev) => !prev);
     clearError();
   };
