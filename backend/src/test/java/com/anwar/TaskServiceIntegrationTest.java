@@ -2,15 +2,19 @@ package com.anwar;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.anwar.dto.CreateTaskRequest;
 import com.anwar.entity.Task;
 import com.anwar.entity.User;
+import com.anwar.enums.Priority;
 import com.anwar.exception.TaskNotFoundException;
 import com.anwar.repository.TaskRepository;
 import com.anwar.repository.UserRepository;
 import com.anwar.service.TaskService;
 import jakarta.persistence.EntityManager;
+import java.sql.Date;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -105,5 +109,38 @@ class TaskServiceIntegrationTest {
     Task reloadedBobTask = taskRepository.findById(bobTaskId).orElseThrow();
 
     assertEquals(Boolean.FALSE, reloadedBobTask.getCompleted());
+  }
+
+  @Test
+  void createTaskForUserPersistsTaskWithCorrectOwnerAndDefaults() {
+    // Arrange
+    User alice = new User();
+    alice.setUsername("alice-" + UUID.randomUUID());
+    alice.setPassword("password-hash");
+    User savedAlice = userRepository.save(alice);
+    Long aliceId = savedAlice.getId();
+    String aliceUsername = savedAlice.getUsername();
+
+    CreateTaskRequest aliceTask = new CreateTaskRequest();
+    aliceTask.setTitle("Read books");
+    aliceTask.setPriority(Priority.HIGH);
+    aliceTask.setDueDate(Date.valueOf("2026-12-15"));
+
+    Task createdTask = taskService.createTaskForUser(aliceUsername, aliceTask);
+
+    Long createdTaskId = createdTask.getId();
+
+    assertNotNull(createdTaskId);
+
+    entityManager.flush();
+    entityManager.clear();
+
+    Task reloadedTask = taskRepository.findById(createdTaskId).orElseThrow();
+
+    assertEquals(aliceTask.getTitle(), reloadedTask.getTitle());
+    assertEquals(aliceTask.getPriority(), reloadedTask.getPriority());
+    assertEquals(aliceTask.getDueDate(), reloadedTask.getDueDate());
+    assertEquals(Boolean.FALSE, reloadedTask.getCompleted());
+    assertEquals(aliceId, reloadedTask.getUser().getId());
   }
 }
