@@ -1,5 +1,6 @@
 package com.anwar.controller;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -46,7 +48,9 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest(TaskController.class)
+@WebMvcTest(
+    controllers = TaskController.class,
+    properties = "app.cors.allowed-origins=https://frontend.example")
 @Import({
   SecurityConfig.class,
   JwtAuthenticationEntryPoint.class,
@@ -567,5 +571,37 @@ public class TaskControllerTest {
 
       assertEquals(Priority.MEDIUM, taskCaptor.getValue().getPriority());
     }
+  }
+
+  @Test
+  void allowedOriginPreflightSucceedsWithoutAuthentication() throws Exception {
+
+    mockMvc
+        .perform(
+            options("/tasks/10/completion")
+                .header(HttpHeaders.ORIGIN, "https://frontend.example")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "PUT")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "authorization,content-type"))
+        .andExpect(status().isOk())
+        .andExpect(
+            header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "https://frontend.example"))
+        .andExpect(
+            header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, containsString("PUT")));
+
+    verifyNoInteractions(taskRepository, userRepository);
+  }
+
+  @Test
+  void disallowedOriginPreflightIsRejected() throws Exception {
+    mockMvc
+        .perform(
+            options("/tasks/10/completion")
+                .header(HttpHeaders.ORIGIN, "https://untrusted.example")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "PUT")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "authorization,content-type"))
+        .andExpect(status().isForbidden())
+        .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
+
+    verifyNoInteractions(taskRepository, userRepository);
   }
 }
