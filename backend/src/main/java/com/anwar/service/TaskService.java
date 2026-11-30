@@ -12,6 +12,7 @@ import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TaskService {
@@ -34,6 +35,7 @@ public class TaskService {
     return taskRepository.findByUserUsername(username);
   }
 
+  @Transactional
   public Task createTaskForUser(String username, CreateTaskRequest request) {
     User user =
         userRepository
@@ -49,17 +51,20 @@ public class TaskService {
     return taskRepository.save(newTask);
   }
 
+  @Transactional
   public Task toggleCompletionForUser(String username, Long taskId) {
     Task task = findOwnedTask(username, taskId);
     task.setCompleted(!task.getCompleted());
     return taskRepository.save(task);
   }
 
+  @Transactional
   public void deleteTaskForUser(String username, Long taskId) {
     Task task = findOwnedTask(username, taskId);
     taskRepository.delete(task);
   }
 
+  @Transactional
   public Task updatePriorityForUser(String username, Long taskId, Priority newPriority) {
     if (newPriority == null) {
       throw new InvalidRequestException("Priority is required.");
@@ -69,6 +74,7 @@ public class TaskService {
     return taskRepository.save(task);
   }
 
+  @Transactional
   public Task updateDueDateForUser(String username, Long taskId, LocalDate newDueDate) {
     Task task = findOwnedTask(username, taskId);
     if (newDueDate == null) {

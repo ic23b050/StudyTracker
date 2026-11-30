@@ -3,6 +3,7 @@ package com.anwar.service;
 import com.anwar.entity.User;
 import com.anwar.exception.UsernameAlreadyExistsException;
 import com.anwar.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ public class AuthService {
     this.jwtService = jwtService;
   }
 
+  @Transactional
   public void registerUser(String username, String password) {
     if (userRepository.existsByUsername(username)) {
       throw new UsernameAlreadyExistsException();
