@@ -488,4 +488,64 @@ public class TaskControllerTest {
 
     verify(taskRepository).findByUserUsername("Alice");
   }
+
+  @Nested
+  @WithMockUser(username = "Alice")
+  class CreateTaskValidationTests {
+
+    @ParameterizedTest(name = "[{index}] rejects title body: {0}")
+    @ValueSource(
+        strings = {
+          "{\"priority\":\"HIGH\"}",
+          "{\"title\":\"\",\"priority\":\"HIGH\"}",
+          "{\"title\":\"   \",\"priority\":\"HIGH\"}"
+        })
+    void invalidTitleReturnsBadRequest(String body) throws Exception {
+      // Act and assert
+      mockMvc
+          .perform(post("/tasks").contentType(MediaType.APPLICATION_JSON).content(body))
+          .andExpect(status().isBadRequest())
+          .andExpect(jsonPath("$.status").value(400))
+          .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+          .andExpect(jsonPath("$.errors.title").value("Title is required."));
+
+      verifyNoInteractions(taskRepository, userRepository);
+    }
+
+    @ParameterizedTest(name = "[{index}] defaults priority for body: {0}")
+    @ValueSource(
+        strings = {"{\"title\":\"Read a book\"}", "{\"title\":\"Read a book\",\"priority\":null}"})
+    void missingOrNullPriorityDefaultsToMedium(String body) throws Exception {
+      // Arrange
+      User alice = new User();
+      alice.setUsername("Alice");
+      alice.setPassword("password-hash");
+
+      Task savedTask = new Task();
+      savedTask.setId(10L);
+      savedTask.setTitle("Read a book");
+      savedTask.setPriority(Priority.MEDIUM);
+      savedTask.setCompleted(false);
+      savedTask.setUser(alice);
+
+      when(userRepository.findByUsername("Alice")).thenReturn(Optional.of(alice));
+
+      when(taskRepository.save(any(Task.class))).thenReturn(savedTask);
+
+      // Act and assert
+      mockMvc
+          .perform(post("/tasks").contentType(MediaType.APPLICATION_JSON).content(body))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.id").value(10))
+          .andExpect(jsonPath("$.priority").value("MEDIUM"));
+
+      // Verify the service submitted the default for persistence
+      ArgumentCaptor<Task> taskCaptor = ArgumentCaptor.forClass(Task.class);
+
+      verify(taskRepository).save(taskCaptor.capture());
+      verify(userRepository).findByUsername("Alice");
+
+      assertEquals(Priority.MEDIUM, taskCaptor.getValue().getPriority());
+    }
+  }
 }

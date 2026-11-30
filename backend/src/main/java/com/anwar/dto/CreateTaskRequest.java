@@ -1,18 +1,20 @@
 package com.anwar.dto;
 
-import lombok.NoArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
 import com.anwar.enums.Priority;
+import jakarta.validation.constraints.NotBlank;
 import java.sql.Date;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter
 @NoArgsConstructor
 public class CreateTaskRequest {
 
-    private String title;
-    private Priority priority;
-    private Date dueDate;
+  @NotBlank(message = "Title is required.")
+  private String title;
 
+  private Priority priority;
+  private Date dueDate;
 }

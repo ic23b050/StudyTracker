@@ -6,6 +6,7 @@ import com.anwar.dto.UpdateDueDateRequest;
 import com.anwar.dto.UpdatePriorityRequest;
 import com.anwar.entity.Task;
 import com.anwar.service.TaskService;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -44,7 +45,7 @@ public class TaskController {
 
   // Create a new task for the current user.
   @PostMapping
-  public TaskResponse createTask(@RequestBody CreateTaskRequest request) {
+  public TaskResponse createTask(@Valid @RequestBody CreateTaskRequest request) {
     Task savedTask = taskService.createTaskForUser(getCurrentUsername(), request);
     return toTaskResponse(savedTask);
   }

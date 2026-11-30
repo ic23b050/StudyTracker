@@ -43,7 +43,7 @@ public class TaskService {
             .orElseThrow(() -> new RuntimeException("User not found"));
     Task newTask = new Task();
     newTask.setTitle(request.getTitle());
-    newTask.setPriority(request.getPriority());
+    newTask.setPriority(request.getPriority() == null ? Priority.MEDIUM : request.getPriority());
     newTask.setDueDate(request.getDueDate());
     newTask.setCompleted(false);
     newTask.setUser(user);
