@@ -1,58 +1,52 @@
 package com.anwar.service;
 
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.MalformedJwtException;
+import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
-
 import javax.crypto.SecretKey;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
-import jakarta.annotation.PostConstruct;
-import lombok.extern.slf4j.Slf4j;
-
 @Service
-@Slf4j
 public class JwtService {
 
-    @Value("${jwt.secret}")
-    private String jwtSecret;
-    @Value("${jwt.expiration}")
-    private long jwtExpirationInMs;
+  @Value("${jwt.secret}")
+  private String jwtSecret;
 
-    private SecretKey key;
+  @Value("${jwt.expiration}")
+  private long jwtExpirationInMs;
 
-    @PostConstruct
-    public void init() {
-        // Initialize the secret key
-        this.key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+  private SecretKey key;
+
+  @PostConstruct
+  public void init() {
+    this.key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+  }
+
+  public String generateToken(String username) {
+    return Jwts.builder()
+        .subject(username)
+        .issuedAt(new Date())
+        .expiration(new Date(System.currentTimeMillis() + jwtExpirationInMs))
+        .signWith(key)
+        .compact();
+  }
+
+  public String getUsernameFromToken(String token) {
+    if (token == null || token.isBlank()) {
+      throw new MalformedJwtException("JWT is missing.");
     }
 
-    public String generateToken(String username) {
-        return Jwts.builder()
-                .subject(username)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + jwtExpirationInMs))
-                .signWith(key)
-                .compact();
+    String username =
+        Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload().getSubject();
+
+    if (username == null || username.isBlank()) {
+      throw new MalformedJwtException("JWT subject is missing.");
     }
 
-    public String getUsernameFromToken(String token) {
-        return Jwts.parser().verifyWith(key).build()
-                .parseSignedClaims(token)
-                .getPayload().getSubject();
-    }
-
-    public boolean validateToken(String token) {
-        try {
-            Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
-            return true;
-        } catch (Exception e) {
-            log.error("Invalid JWT token: {}", e.getMessage());
-            return false;
-        }
-    }
-
+    return username;
+  }
 }
