@@ -1,3 +1,13 @@
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+
 function TaskItem({
   task,
   onToggle,
@@ -9,9 +19,12 @@ function TaskItem({
     (new Date(task.dueDate).getTime() - new Date().getTime()) /
       (1000 * 60 * 60 * 24),
   );
+
   return (
     <div
-      className={`task-item ${task.completed ? "completed" : ""} ${task.priority ? task.priority.toLowerCase() : ""}`}
+      className={`task-item ${task.completed ? "completed" : ""} ${
+        task.priority ? task.priority.toLowerCase() : ""
+      }`}
     >
       <h3
         style={{
@@ -20,32 +33,50 @@ function TaskItem({
       >
         {task.title}
       </h3>
-      <div className="task-action">
-        <select
+
+      <div className="task-action flex flex-wrap items-center gap-3">
+        <Select
           value={task.priority || "MEDIUM"}
-          onChange={(e) => onPriorityChange(task.id, e.target.value)}
+          onValueChange={(value) => onPriorityChange(task.id, value)}
         >
-          <option value="LOW">Low</option>
-          <option value="MEDIUM">Medium</option>
-          <option value="HIGH">High</option>
-        </select>
-        <input
+          <SelectTrigger className="w-[130px]">
+            <SelectValue placeholder="Priority" />
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem value="LOW">Low</SelectItem>
+            <SelectItem value="MEDIUM">Medium</SelectItem>
+            <SelectItem value="HIGH">High</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Input
           type="date"
+          className="w-auto"
           value={task.dueDate ? task.dueDate.split("T")[0] : ""}
           onChange={(e) => onDueDateChange(task.id, e.target.value)}
         />
+
         <p>
           {task.dueDate
             ? daysLeft === 0
               ? "Due today"
-              : "Due in " + daysLeft + " days"
+              : daysLeft > 0
+                ? `Due in ${daysLeft} days`
+                : `${Math.abs(daysLeft)} days overdue`
             : "No due date set"}
         </p>
-        <button onClick={() => onToggle(task.id)}>
-          {task.completed ? "Undo" : "Complete"}
-        </button>
 
-        <button onClick={() => onDelete(task.id)}>Delete</button>
+        <Button
+          variant={task.completed ? "outline" : "default"}
+          onClick={() => onToggle(task.id)}
+        >
+          {task.completed ? "Undo" : "Complete"}
+        </Button>
+
+        <Button variant="destructive" onClick={() => onDelete(task.id)}>
+          Delete
+        </Button>
       </div>
     </div>
   );

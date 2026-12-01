@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 function Login({ onLogin, error }) {
   const [username, setUsername] = useState("");
@@ -11,11 +13,10 @@ function Login({ onLogin, error }) {
 
   return (
     <div>
-      <h2>Login</h2>
       <form onSubmit={handleSubmit}>
         <div>
           <label>Username:</label>
-          <input
+          <Input
             type="text"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
@@ -23,13 +24,13 @@ function Login({ onLogin, error }) {
         </div>
         <div>
           <label>Password:</label>
-          <input
+          <Input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
-        <button type="submit">Login</button>
+        <Button type="submit">Login</Button>
       </form>
       {error && <p>{error}</p>}
     </div>

@@ -1,11 +1,15 @@
+import React from "react";
+
 import useTasks from "./hooks/useTasks";
+import useAuth from "./hooks/useAuth";
+
 import Header from "./components/Header";
 import Stats from "./components/Stats";
 import TaskSection from "./components/TaskSection";
 import Login from "./components/Login";
-import useAuth from "./hooks/useAuth";
 import Register from "./components/Register";
-import React from "react";
+
+import { Button } from "@/components/ui/button";
 
 function App() {
   const {
@@ -18,6 +22,7 @@ function App() {
     handleRegistration,
     clearError,
   } = useAuth();
+
   const {
     tasks,
     input,
@@ -38,61 +43,72 @@ function App() {
   const totalTasks = tasks.length;
   const completedTasks = tasks.filter((task) => task.completed).length;
   const openTasks = totalTasks - completedTasks;
+
   const [showRegister, setShowRegister] = React.useState(false);
 
   const handleToggleMode = () => {
-    // This function toggles the showRegister state and clears any error messages.
     setShowRegister((prev) => !prev);
     clearError();
   };
 
   return (
-    <div className="app">
+    <div className="min-h-screen bg-muted/40">
       <Header onLogout={handleLogout} userName={userName} />
-      {token ? (
-        <>
-          <Stats
-            total={totalTasks}
-            completed={completedTasks}
-            open={openTasks}
-          />
 
-          <TaskSection
-            tasks={tasks}
-            input={input}
-            setInput={setInput}
-            onAdd={handleAdd}
-            onToggle={handleToggle}
-            onDelete={handleDelete}
-            loading={loading}
-            error={taskError}
-            priority={priority}
-            setPriority={setPriority}
-            handlePriorityChange={handlePriorityChange}
-            onPriorityChange={handlePriorityChange}
-            dueDate={dueDate}
-            setDueDate={setDueDate}
-            handleDueDateChange={handleDueDateChange}
-            onDueDateChange={handleDueDateChange}
-          />
-        </>
-      ) : (
-        <>
-          <button onClick={handleToggleMode}>
-            {showRegister ? "Go to Login" : "Go to Register"}
-          </button>
+      <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
+        {token ? (
+          <>
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight">Dashboard</h2>
+              <p className="text-sm text-muted-foreground">
+                Manage and track your learning progress.
+              </p>
+            </div>
 
-          {showRegister ? (
-            <Register
-              onRegister={handleRegistration}
-              error={registrationError}
+            <Stats
+              total={totalTasks}
+              completed={completedTasks}
+              open={openTasks}
             />
-          ) : (
-            <Login onLogin={handleLogin} error={loginError} />
-          )}
-        </>
-      )}
+
+            <TaskSection
+              tasks={tasks}
+              input={input}
+              setInput={setInput}
+              onAdd={handleAdd}
+              onToggle={handleToggle}
+              onDelete={handleDelete}
+              loading={loading}
+              error={taskError}
+              priority={priority}
+              setPriority={setPriority}
+              onPriorityChange={handlePriorityChange}
+              dueDate={dueDate}
+              setDueDate={setDueDate}
+              onDueDateChange={handleDueDateChange}
+            />
+          </>
+        ) : (
+          <div className="mx-auto flex max-w-md flex-col gap-5 pt-8">
+            <div className="flex justify-center">
+              <Button variant="outline" onClick={handleToggleMode}>
+                {showRegister ? "Go to Login" : "Go to Register"}
+              </Button>
+            </div>
+
+            {showRegister ? (
+              <Register
+                onRegister={handleRegistration}
+                error={registrationError}
+              />
+            ) : (
+              <Login onLogin={handleLogin} error={loginError} />
+            )}
+          </div>
+        )}
+      </main>
     </div>
   );
 }
+
 export default App;
