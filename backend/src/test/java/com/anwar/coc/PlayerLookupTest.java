@@ -59,7 +59,8 @@ class PlayerLookupTest {
   private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(2);
   private static final Duration RESPONSE_TIMEOUT = Duration.ofSeconds(5);
   private static final URI PLAYER_URI = URI.create("/players/%23ABC123");
-  private static final String PROFILE = """
+  private static final String PROFILE =
+      """
       {
         "tag": "#ABC123", "name": "Sample Player", "townHallLevel": 10, "expLevel": 50,
         "trophies": 1040, "bestTrophies": 1300, "warStars": 56, "attackWins": 13,
@@ -92,31 +93,65 @@ class PlayerLookupTest {
     var requestMethod = new AtomicReference<String>();
     var authorization = new AtomicReference<String>();
     var accept = new AtomicReference<String>();
-    MockMvc mvc = endpoint(exchange -> {
-      requestPath.set(exchange.getRequestURI().getRawPath());
-      requestMethod.set(exchange.getRequestMethod());
-      authorization.set(exchange.getRequestHeaders().getFirst("Authorization"));
-      accept.set(exchange.getRequestHeaders().getFirst("Accept"));
-      send(exchange, 200, PROFILE);
-    });
+    MockMvc mvc =
+        endpoint(exchange -> {
+          requestPath.set(exchange.getRequestURI().getRawPath());
+          requestMethod.set(exchange.getRequestMethod());
+          authorization.set(exchange.getRequestHeaders().getFirst("Authorization"));
+          accept.set(exchange.getRequestHeaders().getFirst("Accept"));
+          send(exchange, 200, PROFILE);
+        });
     when(repository.save(any(Player.class))).thenAnswer(call -> call.getArgument(0));
 
     mvc.perform(get(URI.create("/players/" + tag)))
         .andExpect(status().isOk())
-        .andExpect(content().json("""
-            {
-              "tag": "#ABC123", "playerName": "Sample Player", "townHallLevel": 10, "expLevel": 50,
-              "trophies": 1040, "bestTrophies": 1300, "warStars": 56, "attackWins": 13,
-              "defenseWins": 0, "builderHallLevel": 4, "builderBaseTrophies": 800,
-              "bestBuilderBaseTrophies": 900, "warPreference": "in", "donations": 100,
-              "donationsReceived": 25, "clanCapitalContributions": 3000000000
-            }
-            """, org.springframework.test.json.JsonCompareMode.STRICT));
+        .andExpect(
+            content()
+                .json(
+                    """
+                    {
+                      "tag": "#ABC123", "playerName": "Sample Player", "townHallLevel": 10, "expLevel": 50,
+                      "trophies": 1040, "bestTrophies": 1300, "warStars": 56, "attackWins": 13,
+                      "defenseWins": 0, "builderHallLevel": 4, "builderBaseTrophies": 800,
+                      "bestBuilderBaseTrophies": 900, "warPreference": "in", "donations": 100,
+                      "donationsReceived": 25, "clanCapitalContributions": 3000000000
+                    }
+                    """,
+                    org.springframework.test.json.JsonCompareMode.STRICT));
     assertThat(requestPath.get()).isEqualTo("/v1/players/%23ABC123");
     assertThat(requestMethod.get()).isEqualTo("GET");
     assertThat(authorization.get()).isEqualTo("Bearer " + KEY);
     assertThat(accept.get()).isEqualTo(MediaType.APPLICATION_JSON_VALUE);
     verify(repository).save(any(Player.class));
+    assertThat(upstreamCalls.get()).isEqualTo(1);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"%23POLY", "%23poly", "POLY", "%23P0LY"})
+  void playerTagAliasesAreCanonicalized(String tag) throws Exception {
+    var requestPath = new AtomicReference<String>();
+    var response = JSON.readTree(PROFILE).asObject();
+    response.put("tag", "#P0LY");
+
+    MockMvc mvc =
+        endpoint(exchange -> {
+          requestPath.set(exchange.getRequestURI().getRawPath());
+          send(exchange, 200, response.toString());
+        });
+
+    when(repository.save(any(Player.class))).thenAnswer(call -> call.getArgument(0));
+
+    mvc.perform(get(URI.create("/players/" + tag)))
+        .andExpectAll(status().isOk(), jsonPath("$.tag").value("#P0LY"));
+
+    assertThat(requestPath.get()).isEqualTo("/v1/players/%23P0LY");
+
+    var savedPlayer = org.mockito.ArgumentCaptor.forClass(Player.class);
+
+    verify(repository).save(savedPlayer.capture());
+
+    assertThat(savedPlayer.getValue().getTag()).isEqualTo("#P0LY");
+
     assertThat(upstreamCalls.get()).isEqualTo(1);
   }
 
@@ -144,11 +179,12 @@ class PlayerLookupTest {
   })
   void upstreamStatusesBecomeSafeProblems(
       int upstreamStatus, int responseStatus, String code, CapturedOutput output) throws Exception {
-    MockMvc mvc = endpoint(exchange -> {
-      exchange.getResponseHeaders().set("WWW-Authenticate", UPSTREAM_HEADER);
-      exchange.getResponseHeaders().set("Location", "/v1/players/redirected");
-      send(exchange, upstreamStatus, UPSTREAM_BODY);
-    });
+    MockMvc mvc =
+        endpoint(exchange -> {
+          exchange.getResponseHeaders().set("WWW-Authenticate", UPSTREAM_HEADER);
+          exchange.getResponseHeaders().set("Location", "/v1/players/redirected");
+          send(exchange, upstreamStatus, UPSTREAM_BODY);
+        });
 
     assertProblem(mvc, responseStatus, code, output);
     assertThat(upstreamCalls.get()).isEqualTo(1);
@@ -165,26 +201,42 @@ class PlayerLookupTest {
     MockMvc mvc = endpoint(exchange -> send(exchange, 200, response.toString()));
     when(repository.save(any(Player.class))).thenAnswer(call -> call.getArgument(0));
 
-    mvc.perform(get(PLAYER_URI)).andExpectAll(
-        status().isOk(),
-        jsonPath("$.playerName").value("Sample Player"),
-        jsonPath("$.builderHallLevel").value(org.hamcrest.Matchers.nullValue()),
-        jsonPath("$.builderBaseTrophies").value(org.hamcrest.Matchers.nullValue()),
-        jsonPath("$.bestBuilderBaseTrophies").value(org.hamcrest.Matchers.nullValue()),
-        jsonPath("$.warPreference").value(org.hamcrest.Matchers.nullValue()),
-        jsonPath("$.clanCapitalContributions").value(org.hamcrest.Matchers.nullValue()));
+    mvc.perform(get(PLAYER_URI))
+        .andExpectAll(
+            status().isOk(),
+            jsonPath("$.playerName").value("Sample Player"),
+            jsonPath("$.builderHallLevel").value(org.hamcrest.Matchers.nullValue()),
+            jsonPath("$.builderBaseTrophies").value(org.hamcrest.Matchers.nullValue()),
+            jsonPath("$.bestBuilderBaseTrophies").value(org.hamcrest.Matchers.nullValue()),
+            jsonPath("$.warPreference").value(org.hamcrest.Matchers.nullValue()),
+            jsonPath("$.clanCapitalContributions").value(org.hamcrest.Matchers.nullValue()));
     verify(repository).save(any(Player.class));
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"tag", "name", "townHallLevel", "expLevel", "trophies", "bestTrophies",
-      "warStars", "attackWins", "defenseWins", "donations", "donationsReceived"})
+  @ValueSource(
+      strings = {
+        "tag",
+        "name",
+        "townHallLevel",
+        "expLevel",
+        "trophies",
+        "bestTrophies",
+        "warStars",
+        "attackWins",
+        "defenseWins",
+        "donations",
+        "donationsReceived"
+      })
   void missingRequiredFieldsCannotReachRepository(String field, CapturedOutput output)
       throws Exception {
     var response = JSON.readTree(PROFILE).asObject();
     response.remove(field);
-    assertProblem(endpoint(exchange -> send(exchange, 200, response.toString())),
-        502, "CLASH_API_INVALID_RESPONSE", output);
+    assertProblem(
+        endpoint(exchange -> send(exchange, 200, response.toString())),
+        502,
+        "CLASH_API_INVALID_RESPONSE",
+        output);
   }
 
   @ParameterizedTest
@@ -193,8 +245,11 @@ class PlayerLookupTest {
       String field, String jsonValue, CapturedOutput output) throws Exception {
     var response = JSON.readTree(PROFILE).asObject();
     response.set(field, JSON.readTree(jsonValue));
-    assertProblem(endpoint(exchange -> send(exchange, 200, response.toString())),
-        502, "CLASH_API_INVALID_RESPONSE", output);
+    assertProblem(
+        endpoint(exchange -> send(exchange, 200, response.toString())),
+        502,
+        "CLASH_API_INVALID_RESPONSE",
+        output);
   }
 
   private static Stream<Arguments> invalidFields() {
@@ -220,27 +275,33 @@ class PlayerLookupTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"", "null", "[]", "{\"private-upstream-body-sentinel\":",
-      PROFILE + "{}"})
+  @ValueSource(strings = {"", "null", "[]", "{\"private-upstream-body-sentinel\":", PROFILE + "{}"})
   void emptyOrInvalidJsonBecomesInvalidResponse(String body, CapturedOutput output)
       throws Exception {
-    assertProblem(endpoint(exchange -> send(exchange, 200, body)),
-        502, "CLASH_API_INVALID_RESPONSE", output);
+    assertProblem(
+        endpoint(exchange -> send(exchange, 200, body)), 502, "CLASH_API_INVALID_RESPONSE", output);
   }
 
   @Test
   void noContentBecomesInvalidResponse(CapturedOutput output) throws Exception {
-    assertProblem(endpoint(exchange -> exchange.sendResponseHeaders(204, -1)),
-        502, "CLASH_API_INVALID_RESPONSE", output);
+    assertProblem(
+        endpoint(exchange -> exchange.sendResponseHeaders(204, -1)),
+        502,
+        "CLASH_API_INVALID_RESPONSE",
+        output);
   }
 
   @Test
   void unexpectedContentTypeBecomesInvalidResponse(CapturedOutput output) throws Exception {
-    assertProblem(endpoint(exchange -> {
-      exchange.getResponseHeaders().set("Content-Type", "text/html");
-      exchange.sendResponseHeaders(200, 0);
-      exchange.getResponseBody().write(UPSTREAM_BODY.getBytes(StandardCharsets.UTF_8));
-    }), 502, "CLASH_API_INVALID_RESPONSE", output);
+    assertProblem(
+        endpoint(exchange -> {
+          exchange.getResponseHeaders().set("Content-Type", "text/html");
+          exchange.sendResponseHeaders(200, 0);
+          exchange.getResponseBody().write(UPSTREAM_BODY.getBytes(StandardCharsets.UTF_8));
+        }),
+        502,
+        "CLASH_API_INVALID_RESPONSE",
+        output);
   }
 
   @ParameterizedTest
@@ -249,20 +310,23 @@ class PlayerLookupTest {
       throws Exception {
     var release = new CountDownLatch(1);
     var partialBodySent = new CountDownLatch(1);
-    MockMvc mvc = endpoint(exchange -> {
-      if (sendPartialBody) {
-        exchange.getResponseHeaders().set("Content-Type", "application/json");
-        exchange.sendResponseHeaders(200, 0);
-        exchange.getResponseBody().write("{\"tag\":".getBytes(StandardCharsets.UTF_8));
-        exchange.getResponseBody().flush();
-        partialBodySent.countDown();
-      }
-      try {
-        release.await(8, TimeUnit.SECONDS);
-      } catch (InterruptedException exception) {
-        Thread.currentThread().interrupt();
-      }
-    }, Duration.ofMillis(750));
+    MockMvc mvc =
+        endpoint(
+            exchange -> {
+              if (sendPartialBody) {
+                exchange.getResponseHeaders().set("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, 0);
+                exchange.getResponseBody().write("{\"tag\":".getBytes(StandardCharsets.UTF_8));
+                exchange.getResponseBody().flush();
+                partialBodySent.countDown();
+              }
+              try {
+                release.await(8, TimeUnit.SECONDS);
+              } catch (InterruptedException exception) {
+                Thread.currentThread().interrupt();
+              }
+            },
+            Duration.ofMillis(750));
 
     try {
       assertProblem(mvc, 504, "CLASH_API_TIMEOUT", output);
@@ -294,30 +358,35 @@ class PlayerLookupTest {
     Duration invalid = Duration.ofMillis(millis);
     ClashApiConfig config = new ClashApiConfig();
     assertThatThrownBy(() -> config.clashApiRequestFactory(invalid, RESPONSE_TIMEOUT))
-        .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("clash.api.connect-timeout");
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("clash.api.connect-timeout");
     assertThatThrownBy(() -> config.clashApiRequestFactory(CONNECT_TIMEOUT, invalid))
-        .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("clash.api.response-timeout");
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("clash.api.response-timeout");
   }
 
   @Test
   void repositoryFailureStillUsesExistingInternalServerError() throws Exception {
-    when(repository.save(any(Player.class))).thenThrow(new IllegalStateException("test database failure"));
-    endpoint(exchange -> send(exchange, 200, PROFILE)).perform(get(PLAYER_URI))
-        .andExpectAll(status().isInternalServerError(),
-            jsonPath("$.code").value("INTERNAL_SERVER_ERROR"));
+    when(repository.save(any(Player.class)))
+        .thenThrow(new IllegalStateException("test database failure"));
+    endpoint(exchange -> send(exchange, 200, PROFILE))
+        .perform(get(PLAYER_URI))
+        .andExpectAll(
+            status().isInternalServerError(), jsonPath("$.code").value("INTERNAL_SERVER_ERROR"));
     verify(repository).save(any(Player.class));
   }
 
   private void assertProblem(MockMvc mvc, int expectedStatus, String code, CapturedOutput output)
       throws Exception {
-    var result = mvc.perform(get(PLAYER_URI))
-        .andExpectAll(
-            status().is(expectedStatus),
-            content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON),
-            jsonPath("$.status").value(expectedStatus),
-            jsonPath("$.code").value(code),
-            jsonPath("$.detail").isNotEmpty())
-        .andReturn();
+    var result =
+        mvc.perform(get(PLAYER_URI))
+            .andExpectAll(
+                status().is(expectedStatus),
+                content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON),
+                jsonPath("$.status").value(expectedStatus),
+                jsonPath("$.code").value(code),
+                jsonPath("$.detail").isNotEmpty())
+            .andReturn();
     assertThat(result.getResponse().getHeader("WWW-Authenticate")).isNull();
     assertThat(result.getResponse().getHeader("Location")).isNull();
     assertThat(result.getResponse().getContentAsString())
@@ -336,12 +405,14 @@ class PlayerLookupTest {
 
   private String startServer(HttpHandler handler) throws IOException {
     server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-    server.createContext("/v1/players/", exchange -> {
-      upstreamCalls.incrementAndGet();
-      try (exchange) {
-        handler.handle(exchange);
-      }
-    });
+    server.createContext(
+        "/v1/players/",
+        exchange -> {
+          upstreamCalls.incrementAndGet();
+          try (exchange) {
+            handler.handle(exchange);
+          }
+        });
     server.start();
     return "http://127.0.0.1:" + server.getAddress().getPort() + "/v1";
   }
@@ -350,8 +421,8 @@ class PlayerLookupTest {
     var config = new ClashApiConfig();
     requestFactory = config.clashApiRequestFactory(CONNECT_TIMEOUT, responseTimeout);
     var client = new ClashApiClient(config.clashApiRestClient(url, KEY, requestFactory), JSON);
-    return MockMvcBuilders
-        .standaloneSetup(new PlayerController(new PlayerService(client, repository)))
+    return MockMvcBuilders.standaloneSetup(
+            new PlayerController(new PlayerService(client, repository)))
         .setControllerAdvice(new GlobalExceptionHandler())
         .build();
   }

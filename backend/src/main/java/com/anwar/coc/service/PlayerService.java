@@ -56,7 +56,7 @@ public class PlayerService {
     if (!PLAYER_TAG.matcher(trimmed).matches()) {
       throw new InvalidRequestException("Enter a valid player tag.");
     }
-    String normalized = trimmed.toUpperCase(Locale.ROOT);
+    String normalized = trimmed.toUpperCase(Locale.ROOT).replace('O', '0');
     return normalized.startsWith("#") ? normalized : "#" + normalized;
   }
 
@@ -66,7 +66,8 @@ public class PlayerService {
       throw new ClashLookupException(CLASH_API_INVALID_RESPONSE);
     }
     String value = node.stringValue();
-    if (value.isBlank() || value.indexOf('\0') >= 0
+    if (value.isBlank()
+        || value.indexOf('\0') >= 0
         || value.codePointCount(0, value.length()) > PLAYER_TEXT_COLUMN_LENGTH) {
       throw new ClashLookupException(CLASH_API_INVALID_RESPONSE);
     }
