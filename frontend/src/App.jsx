@@ -1,5 +1,5 @@
 import React from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import useAuth from "./hooks/useAuth";
 
@@ -9,10 +9,13 @@ import Register from "./components/Register";
 
 import TaskTracker from "./pages/TaskTracker";
 import CocTracker from "./pages/CocTracker";
+import Home from "./pages/Home";
+import HomeFooter from "./components/home/HomeFooter";
 
 import { Button } from "@/components/ui/button";
 
 function App() {
+  const isHome = useLocation().pathname === "/";
   const {
     token,
     handleLogin,
@@ -35,9 +38,13 @@ function App() {
     <div className="min-h-screen bg-muted/40">
       <Header onLogout={handleLogout} userName={userName} />
 
-      <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={isHome ? undefined : "mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8"}
+      >
         <Routes>
-          <Route path="/" element={<Navigate to="/coc" replace />} />
+          <Route path="/" element={<Home />} />
 
           <Route path="/coc" element={<CocTracker />} />
 
@@ -70,6 +77,7 @@ function App() {
           <Route path="*" element={<Navigate to="/coc" replace />} />
         </Routes>
       </main>
+      {isHome && <HomeFooter />}
     </div>
   );
 }

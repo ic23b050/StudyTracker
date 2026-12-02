@@ -1,0 +1,106 @@
+TrackHub technology icon sources
+
+TrackHub is an independent portfolio project. Technology names and marks
+identify tools used by the project. They convey no claim of endorsement,
+sponsorship, affiliation, or partnership. Marks belong to their owners.
+
+Devicon (MIT, see LICENSE-Devicon.txt)
+Source revision: 32fe1d3b3f36ad11f90ab94f7db59738139c2bf6
+https://github.com/devicons/devicon/tree/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/icons
+
+  react.svg         react/react-original.svg
+  vite.svg          vitejs/vitejs-original.svg
+  react-router.svg  reactrouter/reactrouter-original.svg
+  tailwindcss.svg   tailwindcss/tailwindcss-original.svg
+  axios.svg         axios/axios-plain.svg
+  junit.svg         junit/junit-original.svg
+
+Trailing whitespace in axios.svg was normalized.
+
+shadcnui.svg
+Source: Simple Icons, revision 94f1d4f0b5290f62551268b1283b5a120c135763
+https://github.com/simple-icons/simple-icons/blob/94f1d4f0b5290f62551268b1283b5a120c135763/icons/shadcnui.svg
+Collection dedication: CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Icon source metadata and current notices: https://simpleicons.org/?q=shadcn
+
+java-duke.svg
+Source: OpenJDK Project Duke, vector/Wave.svg
+https://github.com/openjdk/duke/blob/eacfa3a4ee49a5f1810238e8adb15430bf42688a/vector/Wave.svg
+The legacy SVG doctype was removed and trailing whitespace was normalized
+for local delivery. Artwork is unchanged.
+Project and licensing information: https://openjdk.org/projects/duke/
+Oracle's Java branding guidelines recommend Duke as an open-source visual
+for the Java ecosystem: https://dev.java/duke/
+
+Copyright (c) Sun Microsystems Inc.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+3. Neither the name of Sun Microsystems Inc. nor the names of its
+   contributors may be used to endorse or promote products derived from this
+   software without specific prior written permission.
+
+This software is provided by Sun Microsystems Inc. "as is" and any express
+or implied warranties, including, but not limited to, the implied warranties
+of merchantability and fitness for a particular purpose are disclaimed. In
+no event shall Sun Microsystems Inc. be liable for any direct, indirect,
+incidental, special, exemplary, or consequential damages (including, but not
+limited to, procurement of substitute goods or services; loss of use, data,
+or profits; or business interruption) however caused and on any theory of
+liability, whether in contract, strict liability, or tort (including
+negligence or otherwise) arising in any way out of the use of this software,
+even if advised of the possibility of such damage.
+
+maven.svg
+Source: Apache Maven project, MavenLogoLeaf.svg
+https://maven.apache.org/images/logos/MavenLogoLeaf.svg
+The legacy SVG doctype was removed for local delivery. Artwork is unchanged.
+Apache Maven and its logo are trademarks of the Apache Software Foundation.
+See LICENSE-Apache-2.0.txt for the project license and the ASF guidelines
+for trademarks: https://www.apache.org/foundation/marks/
+
+testcontainers.svg
+Source: Testcontainers for Java, docs/logo.svg
+https://github.com/testcontainers/testcontainers-java/blob/a736c02500bb8cd8fffb68ec88f8ddbbffd7e80d/docs/logo.svg
+See LICENSE-Testcontainers.txt for the upstream MIT notice.
+
+Neutral icons from Lucide React 1.84.0
+https://lucide.dev/icons/
+See LICENSE-Lucide.txt for the bundled Lucide and Feather notices.
+
+  Spring Boot 4    Power
+  Spring Security  ShieldCheck
+  Spring Data JPA  Layers3
+  JJWT             KeyRound
+  PostgreSQL 17    Database
+  Flyway           ListOrdered
+  Hibernate        TableProperties
+  Docker Compose   Container
+  Nginx            Network
+  Mockito          TestTubeDiagonal
+
+Trademark policy review
+The software licenses and the brand policies cover different rights.
+The following four entries use neutral icons alongside factual names:
+
+  Spring Boot: the Spring policy permits references by name and explicitly
+  excludes logos from its nominative-use permission.
+  https://spring.io/trademarks/
+
+  PostgreSQL: the factual-reference provision covers the name. The policy
+  also directs that its marks be shown separately from other logos.
+  https://www.postgresql.org/about/policies/trademarks/
+
+  Docker Compose: Docker's informational-use provision covers word marks.
+  Its logo and artwork provisions do not expressly authorize this use.
+  https://www.docker.com/legal/trademark-guidelines/
+
+  Nginx: F5 reserves rights to the Nginx logo. Its published trademark
+  policy does not grant logo permission for this portfolio use.
+  https://www.f5.com/company/policies/trademarks
