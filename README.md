@@ -77,7 +77,7 @@ Use Docker Desktop or Docker Engine with Docker Compose v2. For live player look
    docker compose --env-file .env ps
    ```
 
-3. Open [http://localhost:5173](http://localhost:5173). The app opens on the player tracker. Select **Task Tracker** to register and create tasks. If the backend is still starting, check its logs with `docker compose --env-file .env logs backend`.
+3. Open the public homepage at [http://localhost:5173](http://localhost:5173). Select **Task Tracker** (`/tasks`) to register and manage tasks, or **Clash of Clans** (`/coc`) to look up players without signing in. If the backend is still starting, check its logs with `docker compose --env-file .env logs backend`.
 
 Compose uses `COMPOSE_PROJECT_NAME` when set and defaults to `trackhub`. The PostgreSQL volume key is `studytrack_data`, so a fresh installation uses the Docker volume `trackhub_studytrack_data`. To reuse the existing `studytracker_studytrack_data` volume, set `COMPOSE_PROJECT_NAME=studytracker` in `.env` before running Compose and keep the existing database settings.
 
