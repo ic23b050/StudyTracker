@@ -24,9 +24,8 @@ export default function useAuth() {
       localStorage.setItem("token", res.data);
       setToken(res.data);
       setLoginError("");
-    } catch (err) {
+    } catch {
       setLoginError("Login failed");
-      console.log(err);
     }
   };
 
@@ -45,7 +44,6 @@ export default function useAuth() {
       } else {
         setRegistrationError("Registration failed");
       }
-      console.log(err);
     }
   };
 
@@ -59,8 +57,8 @@ export default function useAuth() {
     try {
       const res = await API.get("/auth/me");
       setUserName(res.data);
-    } catch (err) {
-      console.log(err);
+    } catch {
+      // The API interceptor handles an unauthorized session.
     }
   };
 

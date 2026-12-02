@@ -23,8 +23,9 @@ export function setSessionExpiredHandler(handler) {
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    const url = error.config?.url || "";
-    if (error.response?.status === 401 && !url.includes("/auth")) {
+    const path = error.config?.url?.split(/[?#]/, 1)[0];
+    const isCredentialRequest = path === "/auth/login" || path === "/auth/register";
+    if (error.response?.status === 401 && !isCredentialRequest) {
       if (onSessionExpired) {
         onSessionExpired();
       }
