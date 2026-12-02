@@ -127,7 +127,7 @@ From `frontend/`, run `npm run build` to write the production bundle to `dist/`,
 
 ## Testing
 
-### Backend — 108 passing tests
+### Backend — 112 passing tests
 
 With Docker running, execute the automated backend suite from the repository root.
 

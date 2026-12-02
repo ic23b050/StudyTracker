@@ -21,7 +21,7 @@ export const developer = {
 };
 
 export const metrics = [
-  { value: 108, label: "Passing backend tests" },
+  { value: 112, label: "Passing backend tests" },
   { value: 9, label: "Automated frontend tests" },
   { value: 2, label: "Working tracker modules" },
   { value: 3, label: "Flyway migrations" },
