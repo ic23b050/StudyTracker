@@ -1,5 +1,19 @@
 import { useState } from "react";
-import { searchPlayer } from "../services/cocService";
+import { searchPlayer } from "../services/cocService.js";
+
+const unavailableMessage = "Player lookup is temporarily unavailable. Please try again.";
+const lookupMessages = new Map([
+  ["INVALID_REQUEST", "Enter a valid player tag."],
+  ["PLAYER_NOT_FOUND", "No player found for that tag."],
+  ["CLASH_API_UNAVAILABLE", unavailableMessage],
+  ["CLASH_API_RATE_LIMITED", "Player lookup is busy. Please try again later."],
+  ["CLASH_API_TIMEOUT", "Player lookup timed out. Please try again."],
+  ["CLASH_API_INVALID_RESPONSE", unavailableMessage],
+]);
+
+export function playerLookupErrorMessage(error) {
+  return lookupMessages.get(error?.response?.data?.code) ?? unavailableMessage;
+}
 
 function usePlayerSearch(addPlayer) {
   const [playerTag, setPlayerTag] = useState("");
@@ -28,10 +42,7 @@ function usePlayerSearch(addPlayer) {
       addPlayer(result);
       setPlayerTag("");
     } catch (error) {
-      setError(
-        error.response?.data?.message ||
-          "Unable to find player. Please check the tag and try again.",
-      );
+      setError(playerLookupErrorMessage(error));
     } finally {
       setLoading(false);
     }

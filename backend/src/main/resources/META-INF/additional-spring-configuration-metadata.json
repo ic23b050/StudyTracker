@@ -24,6 +24,16 @@
       "name": "clash.api.base-url",
       "type": "java.lang.String",
       "description": "A description for 'clash.api.base-url'"
+    },
+    {
+      "name": "clash.api.connect-timeout",
+      "type": "java.time.Duration",
+      "description": "Timeout for leasing a connection, opening a TCP connection, or completing a TLS handshake."
+    },
+    {
+      "name": "clash.api.response-timeout",
+      "type": "java.time.Duration",
+      "description": "Socket read inactivity timeout for Clash response headers and body."
     }
   ]
 }

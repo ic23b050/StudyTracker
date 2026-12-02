@@ -1,5 +1,6 @@
 package com.anwar.exception;
 
+import com.anwar.coc.ClashLookupException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -67,6 +68,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     problem.setTitle("Bad Request");
     problem.setProperty("code", "INVALID_REQUEST");
 
+    return problem;
+  }
+
+  @ExceptionHandler(ClashLookupException.class)
+  public ProblemDetail handleClashLookup(ClashLookupException exception) {
+    if (exception.getStatus().is5xxServerError()) {
+      log.warn("Clash player lookup failed: code={}, upstreamStatus={}",
+          exception.getCode(), exception.getUpstreamStatus());
+    }
+
+    ProblemDetail problem =
+        ProblemDetail.forStatusAndDetail(exception.getStatus(), exception.getMessage());
+    problem.setTitle(exception.getStatus().getReasonPhrase());
+    problem.setProperty("code", exception.getCode());
     return problem;
   }
 
