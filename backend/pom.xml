@@ -13,10 +13,10 @@
     </parent>
 
     <groupId>com.anwar</groupId>
-    <artifactId>backend</artifactId>
+    <artifactId>trackhub</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>backend</name>
-    <description>Backend application</description>
+    <name>TrackHub</name>
+    <description>TrackHub backend</description>
 
     <properties>
         <java.version>21</java.version>

@@ -29,7 +29,7 @@ class BackendApplicationTests {
     @ServiceConnection
     PostgreSQLContainer postgres() {
       return new PostgreSQLContainer("postgres:17-alpine")
-          .withDatabaseName("studytrack_test")
+          .withDatabaseName("trackhub_test")
           .withUsername("test")
           .withPassword("test");
     }

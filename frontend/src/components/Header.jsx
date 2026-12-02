@@ -9,7 +9,7 @@ function Header({ userName, onLogout }) {
     <Card className="mb-6 p-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">StudyTracker</h1>
+          <h1 className="text-2xl font-bold">TrackHub</h1>
           {userName && (
             <p className="text-sm text-muted-foreground">
               Welcome, {userName}!
