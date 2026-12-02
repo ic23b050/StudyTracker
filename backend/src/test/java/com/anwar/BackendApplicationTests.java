@@ -13,7 +13,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
       "jwt.secret=test-only-signing-secret-that-is-longer-than-32-bytes",
       "jwt.expiration=3600000",
       "spring.datasource.password=test",
-      "spring.jpa.hibernate.ddl-auto=validate"
+      "spring.jpa.hibernate.ddl-auto=validate",
+      "clash.api.key=test-only-dummy"
     })
 @Import(BackendApplicationTests.DatabaseConfiguration.class)
 class BackendApplicationTests {

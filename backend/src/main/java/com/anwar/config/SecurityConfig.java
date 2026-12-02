@@ -56,6 +56,8 @@ public class SecurityConfig {
                 .permitAll()
                 .requestMatchers("/auth/register", "/auth/login")
                 .permitAll()
+                .requestMatchers(HttpMethod.GET, "/players/**")
+                .permitAll()
                 .anyRequest()
                 .authenticated());
     JwtAuthenticationFilter jwtFilter = new JwtAuthenticationFilter(jwtService, userDetailsService);

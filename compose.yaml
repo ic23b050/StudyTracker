@@ -25,6 +25,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       JWT_EXPIRATION: ${JWT_EXPIRATION:-3600000}
+      CLASH_API_KEY: ${CLASH_API_KEY:?Set CLASH_API_KEY in .env}
     depends_on:
       db:
         condition: service_healthy
