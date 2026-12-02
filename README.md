@@ -30,13 +30,13 @@ TrackHub is a React and Spring Boot application for managing account-scoped task
 
 ## Technology stack
 
-| Area | Technologies |
-| --- | --- |
-| Backend | Java 21, Spring Boot 4, Spring MVC, Spring Security, Spring Data JPA, Hibernate, JJWT, Maven |
-| Frontend | React, React Router, Vite, Tailwind CSS, shadcn/ui, Axios |
-| Database | PostgreSQL 17, Flyway SQL migrations |
-| Infrastructure | Docker Compose, multi-stage Docker builds, Nginx |
-| Testing | JUnit Jupiter, Mockito, Spring MockMvc, Testcontainers |
+| Area           | Technologies                                                                                 |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| Backend        | Java 21, Spring Boot 4, Spring MVC, Spring Security, Spring Data JPA, Hibernate, JJWT, Maven |
+| Frontend       | React, React Router, Vite, Tailwind CSS, shadcn/ui, Axios                                    |
+| Database       | PostgreSQL 17, Flyway SQL migrations                                                         |
+| Infrastructure | Docker Compose, multi-stage Docker builds, Nginx                                             |
+| Testing        | JUnit Jupiter, Mockito, Spring MockMvc, Testcontainers                                       |
 
 ## Architecture
 
@@ -58,6 +58,7 @@ flowchart LR
 - Spring Security uses **stateless JWT authentication** and BCrypt password hashing. The backend checks token signatures and expiry. The frontend clears its session when a protected API request returns `401`, including the profile check on reload.
 - **Task ownership** is enforced in repository queries. The task endpoints derive the owner from the authenticated identity and use it to scope listing and mutations. Missing and non-owned tasks return `404`.
 - A dedicated **Spring `RestClient`** sends the Clash API key from the backend. The frontend URL-encodes player tags, and the backend maps the provider response to a PostgreSQL player record keyed by tag.
+- Clash player lookup uses a **2-second connect timeout** for each connection lease, TCP connect, and TLS handshake, and a **5-second response read timeout** for inactivity while reading headers or body bytes. Set `CLASH_API_CONNECT_TIMEOUT` or `CLASH_API_RESPONSE_TIMEOUT` in the backend process environment to override the defaults with a duration such as `750ms` or `5s`. For Compose overrides, pass these variables into the backend service environment. A response that keeps sending data can take longer than the read timeout.
 - **Flyway** applies versioned SQL migrations before Hibernate checks the schema with `ddl-auto=validate`. V3 creates the Clash tables on a fresh database and verifies a compatible Hibernate-generated schema before adopting it in place.
 
 ## Run locally with Docker Compose
@@ -87,15 +88,15 @@ Compose publishes the frontend on loopback and keeps the backend and database on
 
 The [`.env.example`](.env.example) template lists the variables Compose reads from your local `.env`. Keep the populated file outside version control.
 
-| Variable | Purpose |
-| --- | --- |
-| `COMPOSE_PROJECT_NAME` | Optional Compose project name. Defaults to `trackhub`. Set to `studytracker` for an installation using the legacy volume. |
-| `POSTGRES_DB` | PostgreSQL database name. |
-| `POSTGRES_USER` | PostgreSQL login role used by Spring Boot. |
-| `POSTGRES_PASSWORD` | Password for the PostgreSQL role. |
-| `JWT_SECRET` | Random signing key. Use a value that is at least 32 bytes when encoded as UTF-8. For example, generate 32 random bytes with `openssl rand -base64 32` and use the resulting string. |
-| `JWT_EXPIRATION` | Access-token lifetime in milliseconds. Defaults to `3600000` (one hour). |
-| `CLASH_API_KEY` | Server-side bearer key for the Clash of Clans API. |
+| Variable               | Purpose                                                                                                                                                                             |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `COMPOSE_PROJECT_NAME` | Optional Compose project name. Defaults to `trackhub`. Set to `studytracker` for an installation using the legacy volume.                                                           |
+| `POSTGRES_DB`          | PostgreSQL database name.                                                                                                                                                           |
+| `POSTGRES_USER`        | PostgreSQL login role used by Spring Boot.                                                                                                                                          |
+| `POSTGRES_PASSWORD`    | Password for the PostgreSQL role.                                                                                                                                                   |
+| `JWT_SECRET`           | Random signing key. Use a value that is at least 32 bytes when encoded as UTF-8. For example, generate 32 random bytes with `openssl rand -base64 32` and use the resulting string. |
+| `JWT_EXPIRATION`       | Access-token lifetime in milliseconds. Defaults to `3600000` (one hour).                                                                                                            |
+| `CLASH_API_KEY`        | Server-side bearer key for the Clash of Clans API.                                                                                                                                  |
 
 ## Development and builds
 
@@ -126,6 +127,8 @@ From `frontend/`, run `npm run build` to write the production bundle to `dist/`,
 
 ## Testing
 
+### Backend — 108 passing tests
+
 With Docker running, execute the automated backend suite from the repository root.
 
 ```bash
@@ -133,7 +136,24 @@ cd backend
 bash ./mvnw clean verify
 ```
 
-**All 47 automated backend tests passed**, with zero failures, errors, or skips. The suite covers controller responses and validation, invalid credentials, expired and tampered JWTs, task ownership, and PostgreSQL persistence. Full-context tests start PostgreSQL 17 through Testcontainers, apply Flyway V1–V3, and validate the resulting schema. They use test-only configuration and require neither a local `.env` nor live Clash API access.
+The backend suite includes 108 automated tests covering controller responses and validation, invalid credentials, expired and tampered JWTs, task ownership, PostgreSQL persistence, and external API integration.
+
+Full-context tests start PostgreSQL 17 through Testcontainers, apply Flyway V1–V3, and validate the resulting schema.
+
+The 61 Clash lookup test cases cover successful responses, upstream HTTP errors, connection failures, response timeouts, malformed payloads, response validation, credential protection, and persistence safety. These tests use local HTTP stubs and dummy credentials without requiring a real Clash API key.
+
+### Frontend — 9 passing tests
+
+From the repository root:
+
+```bash
+cd frontend
+node --test tests/playerLookup.test.js
+```
+
+The frontend tests verify player lookup error messages and session handling with a stubbed API.
+
+The frontend is additionally verified through production builds, targeted ESLint checks, and manual browser regression testing.
 
 ## Project layout
 
@@ -159,4 +179,5 @@ trackhub/
 - Saved player cards are browser-local. Account synchronization, player snapshot history, and scheduled refresh are pending.
 - Live player lookup depends on the external Clash of Clans API and a valid key.
 - The Compose configuration is a local HTTP setup. Public hosting requires HTTPS and request rate limiting for public endpoints.
-- The automated suite covers the backend. The frontend has a production build check and manual browser testing.
+- The Clash API response timeout measures read inactivity rather than total request duration.
+- Automated frontend testing currently focuses on player lookup error handling and session preservation. Broader frontend test coverage is planned.
