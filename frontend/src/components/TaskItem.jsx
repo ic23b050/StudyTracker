@@ -1,3 +1,5 @@
+import { differenceInCalendarDays, parseISO } from "date-fns";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,10 +17,20 @@ function TaskItem({
   onPriorityChange,
   onDueDateChange,
 }) {
-  const daysLeft = Math.round(
-    (new Date(task.dueDate).getTime() - new Date().getTime()) /
-      (1000 * 60 * 60 * 24),
-  );
+  const dueDate = task.dueDate?.split("T")[0] ?? "";
+  const daysLeft = dueDate
+    ? differenceInCalendarDays(parseISO(dueDate), new Date())
+    : null;
+  const isOverdue = daysLeft < 0;
+  let dueDateLabel = "No due date set";
+
+  if (daysLeft === 0) {
+    dueDateLabel = "Due today";
+  } else if (daysLeft === 1) {
+    dueDateLabel = "Due tomorrow";
+  } else if (daysLeft > 1) {
+    dueDateLabel = `Due in ${daysLeft} days`;
+  }
 
   return (
     <div
@@ -53,19 +65,22 @@ function TaskItem({
         <Input
           type="date"
           className="w-auto"
-          value={task.dueDate ? task.dueDate.split("T")[0] : ""}
+          value={dueDate}
           onChange={(e) => onDueDateChange(task.id, e.target.value)}
         />
 
-        <p>
-          {task.dueDate
-            ? daysLeft === 0
-              ? "Due today"
-              : daysLeft > 0
-                ? `Due in ${daysLeft} days`
-                : `${Math.abs(daysLeft)} days overdue`
-            : "No due date set"}
-        </p>
+        {isOverdue ? (
+          <Badge
+            variant="destructive"
+            className={`text-red-950 dark:text-red-200 ${
+              task.completed ? "" : "motion-safe:animate-[overdue-pulse_3s_ease-in-out_infinite]"
+            }`}
+          >
+            Overdue
+          </Badge>
+        ) : (
+          <p>{dueDateLabel}</p>
+        )}
 
         <Button
           variant={task.completed ? "outline" : "default"}

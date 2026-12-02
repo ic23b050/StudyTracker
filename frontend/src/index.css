@@ -124,6 +124,15 @@
 
 /* StudyTracker task-specific styles */
 
+@keyframes overdue-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
 .task-item {
   display: flex;
   justify-content: space-between;
