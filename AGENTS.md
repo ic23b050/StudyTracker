@@ -104,3 +104,16 @@ When explicitly assigned a visual mockup task:
 5. Summarize modified files, test results, limitations and remaining risks.
 
 The developer handles Git commits, pushes, Docker deployment and manual verification unless explicitly delegated.
+
+## shadcn/ui and Registry Components
+
+- Components under `frontend/src/components/ui/` are locally maintained and customized.
+- Do not overwrite existing UI components without explicit approval.
+- Preview registry installations and updates before applying them.
+- Preserve existing ESLint compatibility.
+- Shared button and toggle variants are located in `button-variants.js` and `toggle-variants.js`.
+- Shared toast management is located in `toast-manager.js`.
+- The combobox anchor hook is located in `use-combobox-anchor.js`.
+- Inspect and adapt imports when installing new registry components.
+- Preserve context identities, singleton instances, styling and accessibility.
+- Run ESLint, automated tests and the production build after component updates.

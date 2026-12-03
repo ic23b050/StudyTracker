@@ -21,6 +21,7 @@ TrackHub is a React and Spring Boot application for managing account-scoped task
 - Register and sign in to manage your own tasks in PostgreSQL. Create or delete tasks, and use **Complete** or **Undo** to toggle completion.
 - See total, open, and completed task counts alongside a completion percentage and progress bar.
 - Set low, medium, or high priority and an optional due date. Due dates use local calendar days and show **Overdue**, **Due today**, **Due tomorrow**, a day countdown, or **No due date set**.
+- The frontend cancels obsolete task loads, sends changes to each task in order, and rolls back only the failed optimistic change.
 
 ### Clash of Clans Player Tracker · `/coc`
 
@@ -55,7 +56,7 @@ flowchart LR
 
 ### Engineering highlights
 
-- Spring Security uses **stateless JWT authentication** and BCrypt password hashing. The backend checks token signatures and expiry. The frontend clears its session when a protected API request returns `401`, including the profile check on reload.
+- Spring Security uses **stateless JWT authentication** and BCrypt password hashing. The backend checks token signatures and expiry. The frontend ties profile requests and protected `401` responses to the session that sent them, so a late response from an earlier session cannot restore an old profile or sign out a newer session.
 - **Task ownership** is enforced in repository queries. The task endpoints derive the owner from the authenticated identity and use it to scope listing and mutations. Missing and non-owned tasks return `404`.
 - A dedicated **Spring `RestClient`** sends the Clash API key from the backend. The frontend URL-encodes player tags, and the backend maps the provider response to a PostgreSQL player record keyed by tag.
 - Clash player lookup uses a **2-second connect timeout** for each connection lease, TCP connect, and TLS handshake, and a **5-second response read timeout** for inactivity while reading headers or body bytes. Set `CLASH_API_CONNECT_TIMEOUT` or `CLASH_API_RESPONSE_TIMEOUT` in the backend process environment to override the defaults with a duration such as `750ms` or `5s`. For Compose overrides, pass these variables into the backend service environment. A response that keeps sending data can take longer than the read timeout.
@@ -127,6 +128,8 @@ From `frontend/`, run `npm run build` to write the production bundle to `dist/`,
 
 ## Testing
 
+**133 automated tests passed** across the backend and frontend. Production builds succeeded, ESLint reported zero errors and zero warnings, and all 20 final manual browser regression checks passed.
+
 ### Backend — 112 passing tests
 
 With Docker running, execute the automated backend suite from the repository root.
@@ -136,24 +139,25 @@ cd backend
 bash ./mvnw clean verify
 ```
 
-The backend suite includes 108 automated tests covering controller responses and validation, invalid credentials, expired and tampered JWTs, task ownership, PostgreSQL persistence, and external API integration.
+The backend suite covers controller responses and validation, invalid credentials, expired and tampered JWTs, task ownership, PostgreSQL persistence, and external API integration.
 
 Full-context tests start PostgreSQL 17 through Testcontainers, apply Flyway V1–V3, and validate the resulting schema.
 
 The 61 Clash lookup test cases cover successful responses, upstream HTTP errors, connection failures, response timeouts, malformed payloads, response validation, credential protection, and persistence safety. These tests use local HTTP stubs and dummy credentials without requiring a real Clash API key.
 
-### Frontend — 10 passing tests
+### Frontend — 21 passing tests
 
 From the repository root:
 
 ```bash
 cd frontend
-node --test tests/playerLookup.test.js
+node --test
+npm run lint
 ```
 
-The frontend tests verify player lookup error messages, rate limiting responses, and session preservation with a stubbed API.
+The frontend tests use mocked responses to verify session expiry and stale-response protection, task request ordering and rollback, and player lookup error handling and rate limiting.
 
-The frontend is additionally verified through production builds, targeted ESLint checks, and manual browser regression testing.
+The carousel and mobile breakpoint hook subscribe to external state and clean up their event listeners. React component files keep shared helpers separate so their exports are compatible with Fast Refresh and ESLint.
 
 ## Project layout
 
@@ -181,4 +185,3 @@ trackhub/
 - Nginx enforces per-IP request rate limits for login, registration, and player lookup endpoints, with structured HTTP 429 responses.
 - The Compose configuration is a local HTTP setup. Public hosting requires HTTPS and verification of client IP handling in the production environment.
 - The Clash API response timeout measures read inactivity rather than total request duration.
-- Automated frontend testing currently focuses on player lookup error handling and session preservation. Broader frontend test coverage is planned.

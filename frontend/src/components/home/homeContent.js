@@ -22,7 +22,7 @@ export const developer = {
 
 export const metrics = [
   { value: 112, label: "Passing backend tests" },
-  { value: 10, label: "Automated frontend tests" },
+  { value: 21, label: "Passing frontend tests" },
   { value: 2, label: "Working tracker modules" },
   { value: 3, label: "Flyway migrations" },
 ];
@@ -32,13 +32,13 @@ export const engineering = [
     title: "Sessions & credentials",
     icon: KeyRound,
     description:
-      "Spring Security validates stateless JWTs. Passwords are hashed with BCrypt.",
+      "Spring Security validates JWTs and passwords are hashed with BCrypt. The frontend ignores stale profile and expiry responses from earlier sessions.",
   },
   {
     title: "Task ownership",
     icon: ShieldCheck,
     description:
-      "Task queries and mutations are scoped to the signed-in account.",
+      "Tasks are scoped to the signed-in account. The frontend cancels obsolete loads, orders changes per task, and rolls back only the failed change.",
   },
   {
     title: "Resilient API integration",
@@ -56,7 +56,7 @@ export const engineering = [
     title: "Automated verification",
     icon: FlaskConical,
     description:
-      "112 backend tests and 10 frontend tests cover authentication, task ownership, database persistence, and external API reliability.",
+      "133 automated tests and all 20 final browser regression checks passed. Production builds succeeded, and ESLint reported zero errors and warnings.",
   },
   {
     title: "Containerized delivery",
