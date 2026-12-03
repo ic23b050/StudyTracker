@@ -16,6 +16,11 @@ TrackHub is a React and Spring Boot application for managing account-scoped task
 
 ## Features
 
+### Public homepage · `/`
+
+- The responsive homepage has sticky navigation and keyboard-accessible screenshot lightboxes. Each lightbox opens the full image in place, supports zoom, and restores focus and scroll position when closed.
+- A saved session can open the homepage without a profile request. Profile loading is deferred until the user opens a tracker, and sign-out is available on the homepage.
+
 ### Task Tracker · `/tasks`
 
 - Register and sign in to manage your own tasks in PostgreSQL. Create or delete tasks, and use **Complete** or **Undo** to toggle completion.
@@ -28,6 +33,16 @@ TrackHub is a React and Spring Boot application for managing account-scoped task
 - Look up players by tag without signing in and view Home Village, Builder Base, combat, and donation statistics.
 - Keep multiple player cards across reloads and remove them individually. The saved card list lives in browser `localStorage`.
 - PostgreSQL stores the latest player record per tag from successful lookups.
+
+## Design previews and planned integration
+
+The homepage labels both showcases **Design preview · Sample data**.
+
+- **Calendar & Productivity** previews monthly task planning, an annual productivity overview, completion history and activity heatmaps, and tracking for habits, goals, milestones, and streaks.
+- **Player Insights** previews individual troop, hero, spell, pet, and equipment levels, along with upgrade progression, trophy and donation history, player snapshots, and upgrade timelines.
+- **Model Context Protocol (MCP)** is a planned integration. The homepage illustrates how compatible AI assistants could access shared TrackHub services through an MCP server with secure account linking, scoped permissions, and user-controlled access.
+
+The isolated branches `feature/calendar-view` and `feature/player-insights` contain the visual prototypes. The homepage on `development` presents their designs as screenshots.
 
 ## Technology stack
 
