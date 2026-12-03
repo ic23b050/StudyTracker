@@ -24,8 +24,18 @@ export default function useAuth() {
       localStorage.setItem("token", res.data);
       setToken(res.data);
       setLoginError("");
-    } catch {
-      setLoginError("Login failed");
+      return true;
+    } catch (err) {
+      if (err.response?.status === 429) {
+        setLoginError("Too many login attempts. Please try again later.");
+      } else if (err.response?.status === 401) {
+        setLoginError("Login failed - Invalid username or password.");
+      } else {
+        setLoginError(
+          "Login is temporarily unavailable. Please try again later.",
+        );
+      }
+      return false;
     }
   };
 
@@ -35,11 +45,22 @@ export default function useAuth() {
         username,
         password,
       });
+
       setRegistrationError("");
-      console.log("Registration successful");
-      handleLogin(username, password);
+
+      const loggedIn = await handleLogin(username, password);
+
+      if (!loggedIn) {
+        setRegistrationError(
+          "Account created successfully. Automatic login failed. Please switch to Login and try again later.",
+        );
+      }
     } catch (err) {
-      if (err.response?.status === 409) {
+      if (err.response?.status === 429) {
+        setRegistrationError(
+          "Too many registration attempts. Please try again later.",
+        );
+      } else if (err.response?.status === 409) {
         setRegistrationError("Username already exists");
       } else {
         setRegistrationError("Registration failed");
