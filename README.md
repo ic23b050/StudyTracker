@@ -142,7 +142,7 @@ Full-context tests start PostgreSQL 17 through Testcontainers, apply Flyway V1�
 
 The 61 Clash lookup test cases cover successful responses, upstream HTTP errors, connection failures, response timeouts, malformed payloads, response validation, credential protection, and persistence safety. These tests use local HTTP stubs and dummy credentials without requiring a real Clash API key.
 
-### Frontend — 9 passing tests
+### Frontend — 10 passing tests
 
 From the repository root:
 
@@ -151,7 +151,7 @@ cd frontend
 node --test tests/playerLookup.test.js
 ```
 
-The frontend tests verify player lookup error messages and session handling with a stubbed API.
+The frontend tests verify player lookup error messages, rate limiting responses, and session preservation with a stubbed API.
 
 The frontend is additionally verified through production builds, targeted ESLint checks, and manual browser regression testing.
 
@@ -178,6 +178,7 @@ trackhub/
 
 - Saved player cards are browser-local. Account synchronization, player snapshot history, and scheduled refresh are pending.
 - Live player lookup depends on the external Clash of Clans API and a valid key.
-- The Compose configuration is a local HTTP setup. Public hosting requires HTTPS and request rate limiting for public endpoints.
+- Nginx enforces per-IP request rate limits for login, registration, and player lookup endpoints, with structured HTTP 429 responses.
+- The Compose configuration is a local HTTP setup. Public hosting requires HTTPS and verification of client IP handling in the production environment.
 - The Clash API response timeout measures read inactivity rather than total request duration.
 - Automated frontend testing currently focuses on player lookup error handling and session preservation. Broader frontend test coverage is planned.

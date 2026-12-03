@@ -22,7 +22,7 @@ export const developer = {
 
 export const metrics = [
   { value: 112, label: "Passing backend tests" },
-  { value: 9, label: "Automated frontend tests" },
+  { value: 10, label: "Automated frontend tests" },
   { value: 2, label: "Working tracker modules" },
   { value: 3, label: "Flyway migrations" },
 ];
@@ -56,7 +56,7 @@ export const engineering = [
     title: "Automated verification",
     icon: FlaskConical,
     description:
-      "108 backend tests and 9 frontend tests cover authentication, task ownership, database persistence, and external API reliability.",
+      "112 backend tests and 10 frontend tests cover authentication, task ownership, database persistence, and external API reliability.",
   },
   {
     title: "Containerized delivery",
@@ -151,16 +151,12 @@ export const roadmap = [
       "Automated frontend testing",
       "Light and dark themes",
       "API resilience",
+      "Request rate limiting",
     ],
   },
   {
     status: "In progress",
-    items: [
-      "Production readiness",
-      "Public deployment",
-      "HTTPS",
-      "Request rate limiting",
-    ],
+    items: ["Production readiness", "Public deployment", "HTTPS"],
   },
   {
     status: "Planned",
