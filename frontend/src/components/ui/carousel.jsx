@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 const CarouselContext = React.createContext(null)
+const CAN_SCROLL_PREV = 1
+const CAN_SCROLL_NEXT = 2
+const getServerSnapshot = () => 0
 
 function useCarousel() {
   const context = React.useContext(CarouselContext)
@@ -33,14 +36,22 @@ function Carousel({
     },
     plugins
   )
-  const [canScrollPrev, setCanScrollPrev] = React.useState(false)
-  const [canScrollNext, setCanScrollNext] = React.useState(false)
+  const subscribe = React.useCallback((onStoreChange) => {
+    if (!api) return () => {}
 
-  const onSelect = React.useCallback((api) => {
-    if (!api) return
-    setCanScrollPrev(api.canScrollPrev())
-    setCanScrollNext(api.canScrollNext())
-  }, [])
+    api.on("select", onStoreChange)
+    api.on("reInit", onStoreChange)
+    return () => {
+      api.off("select", onStoreChange)
+      api.off("reInit", onStoreChange)
+    }
+  }, [api])
+
+  const getSnapshot = React.useCallback(() => (
+    (api?.canScrollPrev() ? CAN_SCROLL_PREV : 0) |
+    (api?.canScrollNext() ? CAN_SCROLL_NEXT : 0)
+  ), [api])
+  const scrollability = React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
   const scrollPrev = React.useCallback(() => {
     api?.scrollPrev()
@@ -68,17 +79,6 @@ function Carousel({
     setApi(api)
   }, [api, setApi])
 
-  React.useEffect(() => {
-    if (!api) return
-    onSelect(api)
-    api.on("reInit", onSelect)
-    api.on("select", onSelect)
-
-    return () => {
-      api?.off("select", onSelect)
-    }
-  }, [api, onSelect])
-
   return (
     <CarouselContext.Provider
       value={{
@@ -89,8 +89,8 @@ function Carousel({
           orientation || (opts?.axis === "y" ? "vertical" : "horizontal"),
         scrollPrev,
         scrollNext,
-        canScrollPrev,
-        canScrollNext,
+        canScrollPrev: Boolean(scrollability & CAN_SCROLL_PREV),
+        canScrollNext: Boolean(scrollability & CAN_SCROLL_NEXT),
       }}
     >
       <div
@@ -212,4 +212,4 @@ function CarouselNext({
   )
 }
 
-export { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, useCarousel };
+export { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext };
