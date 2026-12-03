@@ -1,171 +1,109 @@
+import { isCancel } from "axios";
 import { useEffect, useRef, useState } from "react";
 import API from "../services/api.js";
+import { createTaskRequestScope } from "../services/taskRequests.js";
+import { appendTaskEdit, settleTaskEdit, taskRow, visibleTasks } from "./taskRows.js";
 
-export default function useTasks(token) {
-  const [tasks, setTasks] = useState([]);
+export default function useTasks(session) {
+  const [rows, setRows] = useState([]);
+  const [loadStatus, setLoadStatus] = useState("loading");
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [priority, setPriority] = useState("MEDIUM");
   const [dueDate, setDueDate] = useState("");
-  const pendingCompletionIds = useRef(new Set());
-
-  const fetchTasks = () => {
-    setLoading(true);
-    setError(null);
-
-    API.get("/tasks")
-      .then((res) => {
-        setTasks(res.data || []);
-      })
-      .catch((err) => {
-        setError("Failed to load tasks");
-        console.log(err);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  };
+  const scopeRef = useRef(null);
+  const nextTemporaryId = useRef(0);
 
   useEffect(() => {
-    if (!token) return;
+    const scope = createTaskRequestScope(session);
+    scopeRef.current = scope;
+    scope.load()
+      .then((response) => {
+        if (!scope.isCurrent()) return;
+        setRows((response.data ?? []).map((task) => taskRow(task)));
+        setLoadStatus("ready");
+      })
+      .catch((failure) => {
+        if (!scope.isCurrent()) return;
+        setLoadStatus("unavailable");
+        if (!isCancel(failure)) setError("Failed to load tasks");
+      });
+    return scope.dispose;
+  }, [session]);
 
-    fetchTasks();
-  }, [token]);
+  const tasks = visibleTasks(rows);
 
-  const handleAdd = () => {
-    if (!input.trim()) return;
+  const handleAdd = async () => {
+    const scope = scopeRef.current;
+    if (!scope?.isCurrent() || loadStatus === "loading" || !input.trim()) return;
 
+    const fields = { title: input, priority, dueDate };
+    const id = `temporary-${++nextTemporaryId.current}`;
     setError(null);
-
-    const tempTask = {
-      id: Date.now(),
-      title: input,
-      completed: false,
-      priority: priority,
-      dueDate: dueDate,
-    };
-
-    // Update UI immediately
-    setTasks((prev) => [...prev, tempTask]);
+    setRows((current) => [...current, taskRow({ ...fields, id, completed: false }, true)]);
     setInput("");
 
-    //send request to backend
-    API.post("/tasks", { title: input, priority: priority, dueDate: dueDate })
-      .then((res) => {
-        // replace tempTask with actual task from backend
-        setTasks((prev) =>
-          prev.map((t) => (t.id === tempTask.id ? res.data : t)),
-        );
-      })
-      .catch((err) => {
-        //rollback
-        setTasks((prev) => prev.filter((t) => t.id !== tempTask.id));
-        setError("Failed to add task");
-        console.log(err);
-      });
-  };
-
-  const handleToggle = async (id) => {
-    if (pendingCompletionIds.current.has(id)) return;
-
-    const previousTask = tasks.find((task) => task.id === id);
-    if (!previousTask) return;
-
-    const completed = !previousTask.completed;
-
-    pendingCompletionIds.current.add(id);
-    setError(null);
-
-    // Optimistically update only completion.
-    setTasks((prev) =>
-      prev.map((task) => (task.id === id ? { ...task, completed } : task)),
-    );
-
     try {
-      const response = await API.put(`/tasks/${id}/completion`, {
-        completed,
-      });
-
-      // Merge only completion, not potentially stale task fields.
-      setTasks((prev) =>
-        prev.map((task) =>
-          task.id === id
-            ? { ...task, completed: response.data.completed }
-            : task,
-        ),
-      );
-    } catch {
-      setTasks((prev) =>
-        prev.map((task) =>
-          task.id === id
-            ? { ...task, completed: previousTask.completed }
-            : task,
-        ),
-      );
-
-      setError("Failed to update task completion.");
-    } finally {
-      pendingCompletionIds.current.delete(id);
+      const { data } = await scope.trackWrite(API.post("/tasks", fields));
+      if (!scope.isCurrent()) return;
+      setRows((current) => current.map((row) => row.task.id === id ? taskRow(data) : row));
+    } catch (failure) {
+      if (!scope.isCurrent()) return;
+      setRows((current) => current.filter((row) => row.task.id !== id));
+      if (!isCancel(failure)) setError("Failed to add task");
     }
   };
 
-  const handleDelete = (id) => {
-    const previousTasks = tasks;
+  function updateTask(id, edit, send, errorMessage) {
+    const scope = scopeRef.current;
+    const row = rows.find((candidate) => candidate.task.id === id);
+    if (!scope?.isCurrent() || !row || row.creating) return;
+    if (row.edits.some((pending) => pending.type === "delete")) return;
+    if (edit.field === "completed" && row.edits.some((pending) => pending.field === "completed")) return;
 
-    // 1. instant remove
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+    if (errorMessage) setError(null);
+    setRows((current) => appendTaskEdit(current, id, edit));
 
-    // 2. API call
-    API.delete(`/tasks/${id}`).catch(() => {
-      // rollback if error
-      setTasks(previousTasks);
+    return scope.enqueue(id, async () => {
+      try {
+        const { data } = await send();
+        if (!scope.isCurrent()) return;
+        const result = { value: data?.[edit.field] };
+        setRows((current) => settleTaskEdit(current, id, edit, result));
+      } catch (failure) {
+        if (!scope.isCurrent()) return;
+        setRows((current) => settleTaskEdit(current, id, edit));
+        if (errorMessage && !isCancel(failure)) setError(errorMessage);
+      }
     });
+  }
+
+  const handleToggle = (id) => {
+    const task = tasks.find((candidate) => candidate.id === id);
+    if (!task) return;
+    const completed = !task.completed;
+    return updateTask(
+      id,
+      { field: "completed", value: completed },
+      () => API.put(`/tasks/${id}/completion`, { completed }),
+      "Failed to update task completion.",
+    );
   };
 
-  const handlePriorityChange = (id, newPriority) => {
-    let previousTask;
+  const handleDelete = (id) => updateTask(id, { type: "delete" }, () => API.delete(`/tasks/${id}`));
 
-    // optimistic update + capture old value
-    setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id === id) {
-          previousTask = t;
-          return { ...t, priority: newPriority };
-        }
-        return t;
-      }),
-    );
+  const handlePriorityChange = (id, value) => updateTask(
+    id,
+    { field: "priority", value },
+    () => API.put(`/tasks/${id}/priority`, { priority: value }),
+  );
 
-    API.put(`/tasks/${id}/priority`, { priority: newPriority }).catch(() => {
-      // rollback if error
-      setTasks((prev) => prev.map((t) => (t.id === id ? previousTask : t)));
-    });
-  };
-
-  const handleDueDateChange = (id, newDueDate) => {
-    let previousTask;
-
-    // split date to remove time part
-    const dateWithoutTime = newDueDate ? newDueDate.split("T")[0] : "";
-
-    // optimistic update + capture old value
-    setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id === id) {
-          previousTask = t;
-          return { ...t, dueDate: dateWithoutTime };
-        }
-        return t;
-      }),
-    );
-
-    // API call
-    API.put(`/tasks/${id}/dueDate`, { dueDate: dateWithoutTime || null }).catch(
-      () => {
-        // rollback if error
-        setTasks((prev) => prev.map((t) => (t.id === id ? previousTask : t)));
-      },
+  const handleDueDateChange = (id, rawDate) => {
+    const value = rawDate ? rawDate.split("T")[0] : null;
+    return updateTask(
+      id,
+      { field: "dueDate", value },
+      () => API.put(`/tasks/${id}/dueDate`, { dueDate: value }),
     );
   };
 
@@ -176,7 +114,8 @@ export default function useTasks(token) {
     handleAdd,
     handleToggle,
     handleDelete,
-    loading,
+    loading: loadStatus === "loading",
+    hasLoaded: loadStatus === "ready",
     error,
     priority,
     setPriority,

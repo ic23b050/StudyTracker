@@ -12,6 +12,7 @@ function TaskInput({
   input,
   setInput,
   onAdd,
+  loading,
   priority,
   setPriority,
   dueDate,
@@ -45,7 +46,7 @@ function TaskInput({
         className="w-auto"
       />
 
-      <Button onClick={onAdd}>Add Task</Button>
+      <Button onClick={onAdd} disabled={loading}>Add Task</Button>
     </div>
   );
 }

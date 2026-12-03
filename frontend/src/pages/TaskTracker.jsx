@@ -3,7 +3,7 @@ import useTasks from "../hooks/useTasks";
 import Stats from "../components/Stats";
 import TaskSection from "../components/TaskSection";
 
-function TaskTracker({ token }) {
+function TaskTracker({ session }) {
   const {
     tasks,
     input,
@@ -12,6 +12,7 @@ function TaskTracker({ token }) {
     handleToggle,
     handleDelete,
     loading,
+    hasLoaded,
     error: taskError,
     priority,
     setPriority,
@@ -19,7 +20,7 @@ function TaskTracker({ token }) {
     dueDate,
     setDueDate,
     handleDueDateChange,
-  } = useTasks(token);
+  } = useTasks(session);
 
   const totalTasks = tasks.length;
   const completedTasks = tasks.filter((task) => task.completed).length;
@@ -34,7 +35,9 @@ function TaskTracker({ token }) {
         </p>
       </div>
 
-      <Stats total={totalTasks} completed={completedTasks} open={openTasks} />
+      {(hasLoaded || tasks.length > 0) && (
+        <Stats total={totalTasks} completed={completedTasks} open={openTasks} />
+      )}
 
       <TaskSection
         tasks={tasks}
@@ -44,6 +47,7 @@ function TaskTracker({ token }) {
         onToggle={handleToggle}
         onDelete={handleDelete}
         loading={loading}
+        hasLoaded={hasLoaded}
         error={taskError}
         priority={priority}
         setPriority={setPriority}

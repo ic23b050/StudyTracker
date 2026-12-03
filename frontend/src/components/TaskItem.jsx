@@ -50,6 +50,7 @@ function TaskItem({
         <Select
           value={task.priority || "MEDIUM"}
           onValueChange={(value) => onPriorityChange(task.id, value)}
+          disabled={task.creating}
         >
           <SelectTrigger className="w-[130px]">
             <SelectValue placeholder="Priority" />
@@ -66,6 +67,7 @@ function TaskItem({
           type="date"
           className="w-auto"
           value={dueDate}
+          disabled={task.creating}
           onChange={(e) => onDueDateChange(task.id, e.target.value)}
         />
 
@@ -85,11 +87,12 @@ function TaskItem({
         <Button
           variant={task.completed ? "outline" : "default"}
           onClick={() => onToggle(task.id)}
+          disabled={task.creating}
         >
           {task.completed ? "Undo" : "Complete"}
         </Button>
 
-        <Button variant="destructive" onClick={() => onDelete(task.id)}>
+        <Button variant="destructive" onClick={() => onDelete(task.id)} disabled={task.creating}>
           Delete
         </Button>
       </div>

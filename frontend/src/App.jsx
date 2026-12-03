@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 function App() {
   const isHome = useLocation().pathname === "/";
   const {
-    token,
+    session,
     handleLogin,
     handleLogout,
     loginError,
@@ -51,8 +51,8 @@ function App() {
           <Route
             path="/tasks"
             element={
-              token ? (
-                <TaskTracker token={token} />
+              session.token ? (
+                <TaskTracker key={session.id} session={session} />
               ) : (
                 <div className="mx-auto flex max-w-md flex-col gap-5 pt-8">
                   <div className="flex justify-center">

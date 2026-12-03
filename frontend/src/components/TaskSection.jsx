@@ -15,6 +15,7 @@ function TaskSection({
   onToggle,
   onDelete,
   loading,
+  hasLoaded,
   error,
   priority,
   setPriority,
@@ -30,6 +31,7 @@ function TaskSection({
           input={input}
           setInput={setInput}
           onAdd={onAdd}
+          loading={loading}
           priority={priority}
           setPriority={setPriority}
           dueDate={dueDate}
@@ -50,7 +52,7 @@ function TaskSection({
           </Alert>
         )}
 
-        {!loading && (
+        {!loading && (hasLoaded || tasks.length > 0) && (
           <TaskList
             tasks={tasks}
             onToggle={onToggle}
