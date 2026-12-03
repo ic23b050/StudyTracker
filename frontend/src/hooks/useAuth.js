@@ -1,12 +1,14 @@
-import { useState } from "react";
-import API from "../services/api.js";
-import { useEffect } from "react";
-import { setSessionExpiredHandler as setOnSessionExpiredHandler } from "../services/api.js";
+import { useCallback, useEffect, useState } from "react";
+import API, {
+  getAuthSession,
+  replaceAuthSession,
+  setSessionExpiredHandler,
+} from "../services/api.js";
 
 export default function useAuth() {
   const [loginError, setLoginError] = useState("");
   const [registrationError, setRegistrationError] = useState("");
-  const [token, setToken] = useState(localStorage.getItem("token"));
+  const [session, setSession] = useState(getAuthSession);
   const [userName, setUserName] = useState(null);
 
   const clearError = () => {
@@ -21,8 +23,8 @@ export default function useAuth() {
         password,
       });
 
-      localStorage.setItem("token", res.data);
-      setToken(res.data);
+      setSession(replaceAuthSession(res.data));
+      setUserName(null);
       setLoginError("");
       return true;
     } catch (err) {
@@ -68,44 +70,42 @@ export default function useAuth() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    setToken(null);
+  const handleLogout = useCallback(() => {
+    setSession(replaceAuthSession(null));
     setUserName(null);
-  };
-
-  const fetchUserName = async () => {
-    try {
-      const res = await API.get("/auth/me");
-      setUserName(res.data);
-    } catch {
-      // The API interceptor handles an unauthorized session.
-    }
-  };
-
-  useEffect(() => {
-    if (!token) return;
-
-    fetchUserName();
-  }, [token]);
-
-  const handleSessionExpired = () => {
-    handleLogout();
-    setLoginError("Session expired. Please log in again.");
-  };
-
-  useEffect(() => {
-    setOnSessionExpiredHandler(handleSessionExpired);
   }, []);
+
+  useEffect(() => {
+    return setSessionExpiredHandler(() => {
+      handleLogout();
+      setLoginError("Session expired. Please log in again.");
+    });
+  }, [handleLogout]);
+
+  useEffect(() => {
+    if (!session.token || getAuthSession() !== session) return;
+
+    const controller = new AbortController();
+    API.get("/auth/me", { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted && getAuthSession() === session) {
+          setUserName(data);
+        }
+      })
+      .catch(() => {
+        // The API interceptor handles an unauthorized session.
+      });
+
+    return () => controller.abort();
+  }, [session]);
 
   return {
     handleLogin,
     handleLogout,
     loginError,
     registrationError,
-    token,
+    session,
     userName,
-    fetchUserName,
     handleRegistration,
     clearError,
   };
