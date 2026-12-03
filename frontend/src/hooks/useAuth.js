@@ -5,7 +5,7 @@ import API, {
   setSessionExpiredHandler,
 } from "../services/api.js";
 
-export default function useAuth() {
+export default function useAuth({ loadProfile = true } = {}) {
   const [loginError, setLoginError] = useState("");
   const [registrationError, setRegistrationError] = useState("");
   const [session, setSession] = useState(getAuthSession);
@@ -83,7 +83,7 @@ export default function useAuth() {
   }, [handleLogout]);
 
   useEffect(() => {
-    if (!session.token || getAuthSession() !== session) return;
+    if (!loadProfile || userName !== null || !session.token || getAuthSession() !== session) return;
 
     const controller = new AbortController();
     API.get("/auth/me", { signal: controller.signal })
@@ -97,7 +97,7 @@ export default function useAuth() {
       });
 
     return () => controller.abort();
-  }, [session]);
+  }, [loadProfile, session, userName]);
 
   return {
     handleLogin,

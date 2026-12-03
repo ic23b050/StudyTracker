@@ -163,9 +163,11 @@ export const roadmap = [
     items: [
       "Task editing",
       "Recurring tasks",
+      "Calendar and productivity planning",
       "Player statistics history",
       "Account-synced player cards",
       "Scheduled refresh",
+      "Model Context Protocol integration",
     ],
   },
 ];

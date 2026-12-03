@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants.js";
@@ -10,8 +11,25 @@ const navigation = [
   { to: "/coc", label: "Clash of Clans" },
 ];
 
-function Header({ userName, onLogout }) {
+function Header({ userName, hasSession, onLogout }) {
   const isHome = useLocation().pathname === "/";
+  const headerRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!isHome) return;
+
+    const header = headerRef.current;
+    const root = document.documentElement;
+    const updateHeight = () => root.style.setProperty("--home-header-height", `${header.offsetHeight}px`);
+    const observer = new ResizeObserver(updateHeight);
+    updateHeight();
+    observer.observe(header);
+
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--home-header-height");
+    };
+  }, [isHome]);
 
   const brand = (
     <Link
@@ -23,16 +41,16 @@ function Header({ userName, onLogout }) {
   );
 
   return (
-    <header>
+    <header ref={headerRef} className={isHome ? "home-header" : undefined}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:p-3 focus:outline-2"
       >
         Skip to content
       </a>
-      <Card className={isHome ? "rounded-none border-b border-border py-0 ring-0" : "mb-6 p-4"}>
+      <Card className={isHome ? "rounded-none border-b border-border bg-transparent py-0 ring-0" : "mb-6 p-4"}>
         <div className={isHome
-          ? "mx-auto flex w-full max-w-[74rem] flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8"
+          ? "home-shell flex flex-wrap items-center justify-between gap-3 py-3 sm:py-4"
           : "flex flex-wrap items-center justify-between gap-4"}>
           <div>
             {isHome ? brand : <h1>{brand}</h1>}
@@ -57,7 +75,7 @@ function Header({ userName, onLogout }) {
               ))}
             </nav>
             <ModeToggle />
-            {userName && <Button variant="outline" onClick={onLogout}>Logout</Button>}
+            {(userName || (isHome && hasSession)) && <Button variant="outline" onClick={onLogout}>Logout</Button>}
           </div>
         </div>
       </Card>

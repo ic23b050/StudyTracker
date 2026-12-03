@@ -1,11 +1,14 @@
 import { Link } from "react-router-dom";
 import HomeShowcase from "@/components/home/HomeShowcase";
+import HomePlannedFeatures from "@/components/home/HomePlannedFeatures";
+import HomeMcp from "@/components/home/HomeMcp";
 import HomeEngineering from "@/components/home/HomeEngineering";
 import HomeArchitecture from "@/components/home/HomeArchitecture";
 import HomeRoadmap from "@/components/home/HomeRoadmap";
 import HomeDeveloper from "@/components/home/HomeDeveloper";
 import { repositoryUrl } from "@/components/home/homeContent";
 import "@/components/home/home.css";
+import "@/components/home/home-previews.css";
 
 export default function Home() {
   return (
@@ -37,6 +40,8 @@ export default function Home() {
       </section>
 
       <HomeShowcase />
+      <HomePlannedFeatures />
+      <HomeMcp />
       <HomeEngineering />
       <HomeArchitecture />
       <HomeRoadmap />

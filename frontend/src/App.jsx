@@ -25,7 +25,7 @@ function App() {
     userName,
     handleRegistration,
     clearError,
-  } = useAuth();
+  } = useAuth({ loadProfile: !isHome });
 
   const [showRegister, setShowRegister] = React.useState(false);
 
@@ -36,7 +36,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <Header onLogout={handleLogout} userName={userName} />
+      <Header onLogout={handleLogout} userName={userName} hasSession={Boolean(session.token)} />
 
       <main
         id="main-content"

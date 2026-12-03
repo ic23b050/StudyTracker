@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ListTodo, Swords } from "lucide-react";
 import taskScreenshot from "@/assets/home/task-tracker.webp";
 import cocScreenshot from "@/assets/home/coc-tracker.webp";
+import HomeScreenshot from "./HomeScreenshot";
 import { useInViewOnce } from "./useInViewOnce";
 
 const modules = [
@@ -49,16 +50,7 @@ function ShowcaseModule({ module }) {
           <span /><span /><span />
           <small>{module.href}</small>
         </div>
-        <a href={module.image} aria-label={`View full-size ${module.title} screenshot`}>
-          <img
-            src={module.image}
-            alt={module.alt}
-            width={module.width}
-            height={module.height}
-            loading="lazy"
-            decoding="async"
-          />
-        </a>
+        <HomeScreenshot title={module.title} image={module.image} alt={module.alt} width={module.width} height={module.height} />
       </figure>
     </article>
   );
