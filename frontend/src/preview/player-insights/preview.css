@@ -1,0 +1,279 @@
+.pi-page {
+  --font-geist-sans: "Geist Variable", sans-serif;
+  --pi-canvas: #f6f7fb;
+  --pi-subtle: #f7f7fb;
+  --pi-accent: #4843ad;
+  --pi-accent-surface: #edeaff;
+  --pi-accent-border: #ded8fd;
+  --pi-series: #665ce7;
+  --pi-complete: #157352;
+  --pi-complete-fill: #29a376;
+  --pi-donation-secondary: #4b889f;
+  background: var(--pi-canvas);
+  font-family: var(--font-geist-sans);
+}
+
+.dark .pi-page {
+  --pi-canvas: #101117;
+  --pi-subtle: #161720;
+  --card: #1a1b23;
+  --pi-accent: #c2baff;
+  --pi-accent-surface: #292641;
+  --pi-accent-border: #3a3459;
+  --pi-series: #a399ff;
+  --pi-complete: #82dbb4;
+  --pi-complete-fill: #64cba1;
+  --pi-donation-secondary: #6cb6cc;
+}
+
+.pi-container {
+  width: min(100%, 89rem);
+  margin-inline: auto;
+  padding-inline: clamp(0.9rem, 3.5vw, 2rem);
+}
+
+.pi-focus:focus-visible,
+.pi-skip-link:focus-visible {
+  outline: 2px solid var(--pi-series);
+  outline-offset: 3px;
+}
+
+.pi-skip-link {
+  position: absolute;
+  z-index: 20;
+  inset: 0.75rem auto auto 0.75rem;
+  transform: translateY(-200%);
+  background: var(--card);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+}
+
+.pi-skip-link:focus {
+  transform: none;
+}
+
+.pi-brand-mark {
+  color: #fff;
+  background: #544cc3;
+}
+
+.pi-accent-badge,
+.pi-history-note {
+  color: var(--pi-accent);
+  background: var(--pi-accent-surface);
+  border-color: var(--pi-accent-border);
+}
+
+.pi-player-banner {
+  color: #fff;
+  background: radial-gradient(ellipse at 68% 115%, #4a3b91 0, transparent 71%),
+    linear-gradient(110deg, #211d3c, #222144 58%, #302753);
+  border: 1px solid #554984;
+  box-shadow: inset 0 1px rgb(255 255 255 / 5%);
+}
+
+.dark .pi-player-banner {
+  background: radial-gradient(ellipse at 72% 120%, #35286d 0, transparent 70%),
+    linear-gradient(110deg, #1d1b32, #22213f 58%, #2d254d);
+  border-color: #413963;
+}
+
+.pi-banner-grid,
+.pi-banner-crest {
+  position: absolute;
+  pointer-events: none;
+}
+
+.pi-banner-grid {
+  inset: 0;
+  opacity: 0.45;
+  background-image: linear-gradient(90deg, rgb(195 183 255 / 13%) 1px, transparent 1px),
+    linear-gradient(rgb(195 183 255 / 13%) 1px, transparent 1px);
+  background-size: 30px 30px;
+  mask-image: radial-gradient(ellipse at 77% 55%, #000, transparent 73%);
+}
+
+.pi-banner-crest {
+  inset: 50% 34% auto auto;
+  display: grid;
+  width: 18rem;
+  aspect-ratio: 1;
+  place-items: center;
+  transform: translate(32%, -50%);
+  color: #c9bbff;
+  border: 1px solid rgb(193 175 255 / 16%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.65rem rgb(197 180 255 / 4%),
+    inset 0 0 0 1.55rem rgb(197 180 255 / 4%);
+}
+
+.pi-banner-crest svg {
+  grid-area: 1 / 1;
+}
+
+.pi-crest-outline {
+  width: 9.5rem;
+  height: 9.5rem;
+  opacity: 0.31;
+  fill: rgb(197 180 255 / 8%);
+}
+
+.pi-crest-castle {
+  width: 4.65rem;
+  height: 4.65rem;
+  opacity: 0.65;
+}
+
+.pi-profile-mark,
+.pi-banner-stat {
+  border: 1px solid rgb(201 185 255 / 24%);
+  background: rgb(18 14 43 / 54%);
+}
+
+.pi-profile-mark {
+  border-color: rgb(201 185 255 / 32%);
+  background: linear-gradient(145deg, #5c4d99, #302752);
+  color: #e2d9ff;
+  box-shadow: inset 0 1px rgb(255 255 255 / 13%);
+}
+
+.pi-banner-muted {
+  color: #d3caee;
+}
+
+.pi-tabs [data-slot="tabs-trigger"][data-active] {
+  color: var(--pi-accent);
+}
+
+.pi-tabs [data-slot="tabs-trigger"]::after {
+  bottom: -1px;
+  height: 2px;
+  background: var(--pi-series);
+}
+
+.pi-section-title {
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.pi-icon-tile {
+  color: var(--pi-accent);
+  background: var(--pi-accent-surface);
+}
+
+.pi-icon-tile[data-tone="amber"] { color: #865017; background: #fff0d9; }
+.pi-icon-tile[data-tone="sky"] { color: #285d83; background: #e3f2fb; }
+.pi-icon-tile[data-tone="mint"] { color: #166649; background: #e1f4eb; }
+.pi-icon-tile[data-tone="rose"] { color: #9c3d63; background: #fce8ef; }
+.pi-icon-tile[data-tone="violet"] { color: #6945a2; background: #f0e9fb; }
+.dark .pi-icon-tile[data-tone="amber"] { color: #f6c98a; background: #3a3023; }
+.dark .pi-icon-tile[data-tone="sky"] { color: #acd8f5; background: #243444; }
+.dark .pi-icon-tile[data-tone="mint"] { color: #a0e2c7; background: #233a34; }
+.dark .pi-icon-tile[data-tone="rose"] { color: #f4b0ce; background: #3b2937; }
+.dark .pi-icon-tile[data-tone="violet"] { color: #dac2ff; background: #352b46; }
+
+.pi-progress [data-slot="progress-track"] {
+  height: 0.3125rem;
+}
+
+.pi-progress [data-slot="progress-indicator"],
+.pi-donation-sent {
+  background: var(--pi-series);
+}
+
+.pi-progress[data-complete] [data-slot="progress-indicator"] {
+  background: var(--pi-complete-fill);
+}
+
+.pi-complete {
+  color: var(--pi-complete);
+}
+
+.pi-subtle-surface,
+.pi-category-button {
+  background: var(--pi-subtle);
+}
+
+.pi-category-button {
+  min-height: 2rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pi-category-button:hover,
+.pi-category-button[aria-pressed="true"] {
+  color: var(--pi-accent);
+  background: var(--pi-accent-surface);
+  border-color: var(--pi-accent-border);
+}
+
+.pi-category-button[aria-pressed="true"] {
+  font-weight: 650;
+  box-shadow: inset 0 -2px var(--pi-series);
+}
+
+.pi-unit-card .pi-progress [data-slot="progress-track"] {
+  height: 0.375rem;
+}
+
+.pi-unit-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+}
+
+.pi-page .recharts-cartesian-axis-tick-value {
+  fill: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.pi-donation-received {
+  background: var(--pi-donation-secondary);
+}
+
+@media (min-width: 40rem) {
+  .pi-unit-grid {
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .pi-gallery-nav {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 5;
+    box-shadow: 0 5px 16px rgb(10 10 24 / 8%);
+  }
+
+  .pi-unit-gallery {
+    scroll-margin-top: 8rem;
+  }
+
+  .pi-unit-grid {
+    grid-template-columns: repeat(auto-fill, minmax(11.25rem, 1fr));
+  }
+
+  .pi-page .recharts-cartesian-axis-tick-value {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .pi-banner-crest {
+    right: 12%;
+    opacity: 0.54;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pi-page *,
+  .pi-page *::before,
+  .pi-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

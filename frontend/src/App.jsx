@@ -14,7 +14,9 @@ import HomeFooter from "./components/home/HomeFooter";
 
 import { Button } from "@/components/ui/button";
 
-function App() {
+const PlayerInsightsPreview = React.lazy(() => import("./preview/player-insights/PlayerInsightsPreview"));
+
+function TrackHub() {
   const isHome = useLocation().pathname === "/";
   const {
     session,
@@ -79,6 +81,22 @@ function App() {
       </main>
       {isHome && <HomeFooter />}
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route
+        path="/coc/preview"
+        element={
+          <React.Suspense fallback={<p role="status" className="p-6">Loading Player Insights…</p>}>
+            <PlayerInsightsPreview />
+          </React.Suspense>
+        }
+      />
+      <Route path="*" element={<TrackHub />} />
+    </Routes>
   );
 }
 
