@@ -1,5 +1,5 @@
 import React from "react";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, useMatch } from "react-router-dom";
 
 import useAuth from "./hooks/useAuth";
 
@@ -14,7 +14,21 @@ import HomeFooter from "./components/home/HomeFooter";
 
 import { Button } from "@/components/ui/button";
 
+const TaskPreview = React.lazy(() => import("./pages/task-preview/TaskPreview"));
+
 function App() {
+  const isTaskPreview = useMatch("/tasks/preview");
+
+  return isTaskPreview ? (
+    <React.Suspense fallback={null}>
+      <TaskPreview />
+    </React.Suspense>
+  ) : (
+    <TrackHubApp />
+  );
+}
+
+function TrackHubApp() {
   const isHome = useLocation().pathname === "/";
   const {
     session,
