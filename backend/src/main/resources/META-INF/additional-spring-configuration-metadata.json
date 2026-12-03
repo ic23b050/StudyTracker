@@ -1,0 +1,39 @@
+{
+  "properties": [
+    {
+      "name": "jwt.secret",
+      "type": "java.lang.String",
+      "description": "A description for 'jwt.secret'"
+    },
+    {
+      "name": "jwt.expiration",
+      "type": "java.lang.String",
+      "description": "A description for 'jwt.expiration'"
+    },
+    {
+      "name": "app.cors.allowed-origins",
+      "type": "java.lang.String",
+      "description": "A description for 'app.cors.allowed-origins'"
+    },
+    {
+      "name": "clash.api.key",
+      "type": "java.lang.String",
+      "description": "A description for 'clash.api.key'"
+    },
+    {
+      "name": "clash.api.base-url",
+      "type": "java.lang.String",
+      "description": "A description for 'clash.api.base-url'"
+    },
+    {
+      "name": "clash.api.connect-timeout",
+      "type": "java.time.Duration",
+      "description": "Timeout for leasing a connection, opening a TCP connection, or completing a TLS handshake."
+    },
+    {
+      "name": "clash.api.response-timeout",
+      "type": "java.time.Duration",
+      "description": "Socket read inactivity timeout for Clash response headers and body."
+    }
+  ]
+}

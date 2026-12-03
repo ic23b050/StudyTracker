@@ -1,0 +1,9 @@
+ALTER TABLE public.users
+    ALTER COLUMN username SET NOT NULL,
+    ALTER COLUMN password SET NOT NULL;
+
+ALTER TABLE public.task
+    ALTER COLUMN title SET NOT NULL,
+    ALTER COLUMN completed SET NOT NULL,
+    ALTER COLUMN priority SET NOT NULL,
+    ALTER COLUMN user_id SET NOT NULL;

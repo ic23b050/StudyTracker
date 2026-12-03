@@ -1,3 +1,10 @@
 .env
 .env.*
 !.env.example
+
+/frontend/.vite/
+/.vscode/
+/next-app/
+
+*.dump
+*.sql.gz

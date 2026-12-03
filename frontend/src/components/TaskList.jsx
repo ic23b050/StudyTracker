@@ -1,10 +1,18 @@
 import TaskItem from "./TaskItem";
 
-function TaskList({ tasks, onToggle, onDelete, onPriorityChange }) {
+function TaskList({
+  tasks,
+  onToggle,
+  onDelete,
+  onPriorityChange,
+  onDueDateChange,
+}) {
   return (
-    <div>
+    <div className="space-y-3">
       {tasks.length === 0 ? (
-        <p>No tasks found</p>
+        <p className="py-8 text-center text-sm text-muted-foreground">
+          No tasks found. Add a task to get started!
+        </p>
       ) : (
         tasks.map((task) => (
           <TaskItem
@@ -13,6 +21,7 @@ function TaskList({ tasks, onToggle, onDelete, onPriorityChange }) {
             onToggle={onToggle}
             onDelete={onDelete}
             onPriorityChange={onPriorityChange}
+            onDueDateChange={onDueDateChange}
           />
         ))
       )}
