@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { useLanguage } from "@/i18n/useLanguage.js";
 import { architecture } from "./homeContent";
 import { useInViewOnce } from "./useInViewOnce";
 
 function Node({ nodeKey, selected, onSelect }) {
-  const { icon: Icon, title, role } = architecture[nodeKey];
+  const { t } = useLanguage();
+  const { icon: Icon, title } = architecture[nodeKey];
+  const role = t(`home.architecture.nodes.${nodeKey}.role`);
   return (
     <button
       type="button"
@@ -28,19 +31,24 @@ function Connection({ label, lit, pulseKey }) {
 }
 
 export default function HomeArchitecture() {
+  const { t } = useLanguage();
   const [selected, setSelected] = useState("spring");
   const [ref, entered] = useInViewOnce();
-  const { title, role, detail } = architecture[selected];
+  const announcement = t("home.architecture.announcement", {
+    title: architecture[selected].title,
+    role: t(`home.architecture.nodes.${selected}.role`),
+    detail: t(`home.architecture.nodes.${selected}.detail`),
+  });
   const pulseKey = `${selected}-${entered}`;
 
   return (
     <section ref={ref} className="home-shell home-section home-architecture" aria-labelledby="architecture-title">
       <div className="home-section-heading">
-        <h2 id="architecture-title">Follow a request</h2>
-        <p>Pick a component to see what it does along the way.</p>
+        <h2 id="architecture-title">{t("home.architecture.title")}</h2>
+        <p>{t("home.architecture.description")}</p>
       </div>
       <div className="home-diagram" data-entered={entered}>
-        <div className="home-diagram__flow" role="group" aria-label="Application components from browser to backend services">
+        <div className="home-diagram__flow" role="group" aria-label={t("home.architecture.groupLabel")}>
           <Node nodeKey="react" selected={selected} onSelect={setSelected} />
           <Connection label="/api" lit={selected === "react" || selected === "nginx"} pulseKey={pulseKey} />
           <Node nodeKey="nginx" selected={selected} onSelect={setSelected} />
@@ -57,15 +65,15 @@ export default function HomeArchitecture() {
             </div>
           </div>
         </div>
-        <p className="sr-only">React sends API requests through Nginx to Spring Boot. Spring Boot connects to PostgreSQL over JDBC and calls the external Clash of Clans API over HTTPS.</p>
+        <p className="sr-only">{t("home.architecture.overview")}</p>
         <div id="architecture-detail" className="home-diagram__details">
-          {Object.entries(architecture).map(([key, node]) => (
+          {Object.entries(architecture).map(([key, { title }]) => (
             <div key={key} className="home-diagram__detail" aria-hidden={key !== selected}>
-              <div><h3>{node.title}</h3><span>{node.role}</span></div>
-              <p>{node.detail}</p>
+              <div><h3>{title}</h3><span>{t(`home.architecture.nodes.${key}.role`)}</span></div>
+              <p>{t(`home.architecture.nodes.${key}.detail`)}</p>
             </div>
           ))}
-          <p className="sr-only" role="status">{title}, {role}. {detail}</p>
+          <p className="sr-only" role="status">{announcement}</p>
         </div>
       </div>
     </section>

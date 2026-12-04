@@ -3,6 +3,8 @@ import {
   Braces, Container, Database, KeyRound, Layers3, ListOrdered,
   Network, Power, ShieldCheck, TableProperties, TestTubeDiagonal,
 } from "lucide-react";
+import { formatNumber } from "@/i18n/translate.js";
+import { useLanguage } from "@/i18n/useLanguage.js";
 import { engineering, metrics, stack } from "./homeContent";
 import { useInViewOnce } from "./useInViewOnce";
 
@@ -64,7 +66,8 @@ function TechnologyEntry({ name }) {
 }
 
 function Metric({ metric, entered }) {
-  const { value, label } = metric;
+  const { language, t } = useLanguage();
+  const { value, id } = metric;
   const [count, setCount] = useState(value);
 
   useEffect(() => {
@@ -86,22 +89,24 @@ function Metric({ metric, entered }) {
 
   return (
     <li className="home-metrics__item">
-      <span className="sr-only">{value}</span>
-      <strong aria-hidden="true">{count}</strong>
-      <span>{label}</span>
+      <span className="sr-only">{formatNumber(language, value)}</span>
+      <strong aria-hidden="true">{formatNumber(language, count)}</strong>
+      <span>{t(`home.engineering.metrics.${id}`)}</span>
     </li>
   );
 }
 
 export default function HomeEngineering() {
+  const { t } = useLanguage();
   const [metricsRef, metricsEntered] = useInViewOnce();
   const [highlightsRef, highlightsEntered] = useInViewOnce();
+  const [creditBeforeLink, creditAfterLink] = t("home.engineering.stack.mavenCredit").split("{foundationLink}");
 
   return (
     <div className="home-engineering">
-      <section className="home-metrics home-shell" aria-label="TrackHub engineering metrics">
+      <section className="home-metrics home-shell" aria-label={t("home.engineering.metricsLabel")}>
         <ul ref={metricsRef}>
-          {metrics.map((metric) => <Metric key={metric.label} metric={metric} entered={metricsEntered} />)}
+          {metrics.map((metric) => <Metric key={metric.id} metric={metric} entered={metricsEntered} />)}
         </ul>
       </section>
       <section
@@ -110,23 +115,23 @@ export default function HomeEngineering() {
         aria-labelledby="engineering-title"
         data-entered={highlightsEntered}
       >
-        <h2 id="engineering-title">Under the hood</h2>
+        <h2 id="engineering-title">{t("home.engineering.title")}</h2>
         <div className="home-bento">
-          {engineering.map(({ title, icon: Icon, description }) => (
-            <article key={title}>
+          {engineering.map(({ id, title, icon: Icon }) => (
+            <article key={id}>
               <Icon size={22} aria-hidden="true" />
-              <h3>{title}</h3>
-              <p>{description}</p>
+              <h3>{title ?? t(`home.engineering.highlights.${id}.title`)}</h3>
+              <p>{t(`home.engineering.highlights.${id}.description`)}</p>
             </article>
           ))}
         </div>
       </section>
       <section className="home-shell home-section home-stack" aria-labelledby="stack-title">
-        <h2 id="stack-title">Technology stack</h2>
+        <h2 id="stack-title">{t("home.engineering.stack.title")}</h2>
         <dl>
-          {stack.map(({ title, technologies }) => (
-            <div key={title}>
-              <dt>{title}</dt>
+          {stack.map(({ id, technologies }) => (
+            <div key={id}>
+              <dt>{t(`home.engineering.stack.categories.${id}`)}</dt>
               <dd>
                 <ul className="home-stack__list" role="list">
                   {technologies.map((name) => <TechnologyEntry key={name} name={name} />)}
@@ -136,9 +141,8 @@ export default function HomeEngineering() {
           ))}
         </dl>
         <p className="home-stack__credits">
-          Apache Maven and its logo are trademarks of the{" "}
-          <a href="https://www.apache.org/">Apache Software Foundation</a>.{" "}
-          <a href={`${technologyAssets}NOTICE.txt`}>Icon credits</a>
+          {creditBeforeLink}<a href="https://www.apache.org/">Apache Software Foundation</a>{creditAfterLink}{" "}
+          <a href={`${technologyAssets}NOTICE.txt`}>{t("home.engineering.stack.iconCredits")}</a>
         </p>
       </section>
     </div>

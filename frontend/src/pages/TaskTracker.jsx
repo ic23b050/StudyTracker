@@ -1,9 +1,11 @@
 import useTasks from "../hooks/useTasks";
+import { useLanguage } from "@/i18n/useLanguage.js";
 
 import Stats from "../components/Stats";
 import TaskSection from "../components/TaskSection";
 
 function TaskTracker({ session }) {
+  const { t } = useLanguage();
   const {
     tasks,
     input,
@@ -29,9 +31,9 @@ function TaskTracker({ session }) {
   return (
     <>
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">Dashboard</h2>
+        <h2 className="text-2xl font-bold tracking-tight">{t("tasks.dashboard.title")}</h2>
         <p className="text-sm text-muted-foreground">
-          Manage and track your task progress.
+          {t("tasks.dashboard.description")}
         </p>
       </div>
 

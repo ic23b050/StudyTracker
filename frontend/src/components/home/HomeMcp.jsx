@@ -8,13 +8,10 @@ import {
   Monitor,
   Swords,
 } from "lucide-react";
+import { useLanguage } from "@/i18n/useLanguage.js";
 import { useInViewOnce } from "./useInViewOnce";
 
-const prompts = [
-  "Organize my tasks for next week and prioritize my overdue work.",
-  "Summarize my productivity this month and show my longest streak.",
-  "Which of my troops and heroes still need upgrades?",
-];
+const prompts = ["planTasks", "summarizeProductivity", "findUpgrades"];
 
 function McpNode({ icon: Icon, title, detail }) {
   return (
@@ -29,6 +26,7 @@ function McpNode({ icon: Icon, title, detail }) {
 }
 
 function McpArchitecture() {
+  const { t } = useLanguage();
   const [ref, entered] = useInViewOnce();
 
   return (
@@ -39,44 +37,42 @@ function McpArchitecture() {
       aria-labelledby="mcp-diagram-caption"
     >
       <figcaption id="mcp-diagram-caption">
-        How an assistant could connect
+        {t("home.mcp.diagram.caption")}
       </figcaption>
       <p className="sr-only">
-        The web app uses the REST API today. With the planned MCP server,
-        compatible AI assistants could use the same TrackHub logic for tasks and
-        player data, within the permissions you grant.
+        {t("home.mcp.diagram.description")}
       </p>
       <div className="home-mcp__flow" aria-hidden="true">
         <div className="home-mcp__lane">
-          <span className="home-mcp__status">Existing</span>
-          <McpNode icon={Monitor} title="Web application" />
+          <span className="home-mcp__status">{t("home.mcp.diagram.existing")}</span>
+          <McpNode icon={Monitor} title={t("home.mcp.diagram.webApp")} />
           <span className="home-mcp__connection" />
           <McpNode
             icon={Braces}
             title="REST API"
-            detail="Session & task ownership"
+            detail={t("home.mcp.diagram.restDetail")}
           />
           <span className="home-mcp__merge" />
         </div>
         <div className="home-mcp__lane home-mcp__lane--planned">
-          <span className="home-mcp__status">Planned</span>
-          <McpNode icon={MessageSquare} title="External AI assistants" />
+          <span className="home-mcp__status">{t("home.mcp.diagram.planned")}</span>
+          <McpNode icon={MessageSquare} title={t("home.mcp.diagram.assistants")} />
           <span className="home-mcp__connection" />
           <McpNode
             icon={Cable}
-            title="MCP server"
-            detail="Linked account & scopes"
+            title={t("home.mcp.diagram.server")}
+            detail={t("home.mcp.diagram.serverDetail")}
           />
           <span className="home-mcp__merge" />
         </div>
         <div className="home-mcp__core">
-          <McpNode icon={Layers3} title="Shared TrackHub services" />
+          <McpNode icon={Layers3} title={t("home.mcp.diagram.services")} />
           <div className="home-mcp__capabilities">
             <span>
-              <ListTodo size={17} /> Task management
+              <ListTodo size={17} /> {t("home.mcp.diagram.tasks")}
             </span>
             <span>
-              <Swords size={17} /> Player data
+              <Swords size={17} /> {t("home.mcp.diagram.players")}
             </span>
           </div>
         </div>
@@ -86,35 +82,33 @@ function McpArchitecture() {
 }
 
 export default function HomeMcp() {
+  const { t } = useLanguage();
+
   return (
     <section className="home-mcp" aria-labelledby="mcp-title">
       <div className="home-shell home-section">
         <div className="home-section-heading home-mcp__heading">
           <p className="home-mcp__eyebrow">
-            Planned · Not yet available · Model Context Protocol
+            {t("home.planned.availability")} · Model Context Protocol
           </p>
-          <h2 id="mcp-title">TrackHub for AI assistants</h2>
-          <p>
-            I'd like to make TrackHub available to compatible AI assistants
-            through MCP. You'd choose what an assistant can access.
-          </p>
+          <h2 id="mcp-title">{t("home.mcp.title")}</h2>
+          <p>{t("home.mcp.description")}</p>
         </div>
         <div className="home-mcp__body">
           <McpArchitecture />
           <div className="home-mcp__examples">
-            <h3>What you could ask</h3>
+            <h3>{t("home.mcp.examples")}</h3>
             <ul role="list">
               {prompts.map((prompt) => (
                 <li key={prompt}>
-                  <q>{prompt}</q>
+                  <q>{t(`home.mcp.prompts.${prompt}`)}</q>
                 </li>
               ))}
             </ul>
             <p className="home-mcp__access">
               <LockKeyhole size={21} strokeWidth={1.75} aria-hidden="true" />
               <span>
-                <strong>Access you control</strong> The plan is to let you link
-                your account, choose permissions and revoke access later.
+                <strong>{t("home.mcp.accessTitle")}</strong> {t("home.mcp.accessDescription")}
               </span>
             </p>
           </div>

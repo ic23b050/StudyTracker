@@ -1,5 +1,6 @@
 import TaskInput from "./TaskInput";
 import TaskList from "./TaskList";
+import { useLanguage } from "@/i18n/useLanguage.js";
 
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -24,6 +25,8 @@ function TaskSection({
   setDueDate,
   onDueDateChange,
 }) {
+  const { t } = useLanguage();
+
   return (
     <Card className="task-section">
       <CardContent className="space-y-4 pt-6">
@@ -38,8 +41,9 @@ function TaskSection({
           setDueDate={setDueDate}
         />
 
+        <p role="status" className="sr-only">{loading ? t("tasks.loading") : ""}</p>
         {loading && (
-          <div className="space-y-3">
+          <div aria-hidden="true" className="space-y-3">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
@@ -48,7 +52,7 @@ function TaskSection({
 
         {error && (
           <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
+            <AlertDescription>{t(error)}</AlertDescription>
           </Alert>
         )}
 

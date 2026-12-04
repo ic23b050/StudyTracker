@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { loginErrorKey, registrationErrorKey } from "../i18n/errorKeys.js";
 import API, {
   getAuthSession,
   replaceAuthSession,
@@ -28,15 +29,7 @@ export default function useAuth({ loadProfile = true } = {}) {
       setLoginError("");
       return true;
     } catch (err) {
-      if (err.response?.status === 429) {
-        setLoginError("Too many login attempts. Please try again later.");
-      } else if (err.response?.status === 401) {
-        setLoginError("Login failed - Invalid username or password.");
-      } else {
-        setLoginError(
-          "Login is temporarily unavailable. Please try again later.",
-        );
-      }
+      setLoginError(loginErrorKey(err));
       return false;
     }
   };
@@ -53,20 +46,10 @@ export default function useAuth({ loadProfile = true } = {}) {
       const loggedIn = await handleLogin(username, password);
 
       if (!loggedIn) {
-        setRegistrationError(
-          "Account created successfully. Automatic login failed. Please switch to Login and try again later.",
-        );
+        setRegistrationError("auth.errors.automaticLoginFailed");
       }
     } catch (err) {
-      if (err.response?.status === 429) {
-        setRegistrationError(
-          "Too many registration attempts. Please try again later.",
-        );
-      } else if (err.response?.status === 409) {
-        setRegistrationError("Username already exists");
-      } else {
-        setRegistrationError("Registration failed");
-      }
+      setRegistrationError(registrationErrorKey(err));
     }
   };
 
@@ -78,7 +61,7 @@ export default function useAuth({ loadProfile = true } = {}) {
   useEffect(() => {
     return setSessionExpiredHandler(() => {
       handleLogout();
-      setLoginError("Session expired. Please log in again.");
+      setLoginError("auth.errors.sessionExpired");
     });
   }, [handleLogout]);
 

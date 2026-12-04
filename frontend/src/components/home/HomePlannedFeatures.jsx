@@ -3,105 +3,98 @@ import calendar from "@/assets/home/calendar-preview-light.webp";
 import productivity from "@/assets/home/productivity-preview-dark.webp";
 import progression from "@/assets/home/player-progression-light.webp";
 import history from "@/assets/home/player-history-dark.webp";
+import { useLanguage } from "@/i18n/useLanguage.js";
 import HomeScreenshot from "./HomeScreenshot";
 import { useInViewOnce } from "./useInViewOnce";
 
 const showcases = [
   {
-    title: "Calendar & Productivity",
+    id: "calendar",
     icon: CalendarDays,
-    description:
-      "A calendar concept for planning tasks and looking back at what you’ve finished.",
-    capabilities: [
-      "Monthly task planning and an annual productivity overview",
-      "Completion history and activity heatmaps",
-      "Habits, goals, milestones and streaks",
-    ],
+    capabilities: ["planning", "activity", "goals"],
     previews: [
       {
-        title: "Monthly calendar",
+        id: "monthly",
         image: calendar,
         width: 1800,
         height: 1141,
-        alt: "Monthly calendar with scheduled tasks, a selected day, and a task agenda",
       },
       {
-        title: "Annual productivity",
+        id: "annual",
         image: productivity,
         width: 1800,
         height: 1176,
-        alt: "Annual productivity dashboard with a habit heatmap, goals, and progress summaries",
       },
     ],
   },
   {
-    title: "Player Insights",
+    id: "players",
     icon: TrendingUp,
-    description:
-      "A preview of how player snapshots could show progress over time.",
-    capabilities: [
-      "Individual troop, hero, spell, pet and equipment levels",
-      "Upgrade progression and timelines across historical player snapshots",
-      "Trophy and donation history",
-    ],
+    capabilities: ["levels", "upgrades", "history"],
     previews: [
       {
-        title: "Upgrade progression",
+        id: "upgrades",
         image: progression,
         width: 1800,
         height: 1885,
-        alt: "Player progression dashboard with individual unit levels and upgrade summaries",
       },
       {
-        title: "Player history",
+        id: "history",
         image: history,
         width: 1800,
         height: 1801,
-        alt: "Player history dashboard with trophy and donation charts and snapshot activity",
       },
     ],
   },
 ];
 
 function PlannedShowcase({ showcase }) {
+  const { t } = useLanguage();
   const [ref, entered] = useInViewOnce();
-  const { title, icon: Icon, description, capabilities, previews } = showcase;
+  const { id, icon: Icon, capabilities, previews } = showcase;
+  const copy = `home.planned.${id}`;
 
   return (
     <article ref={ref} className="home-preview" data-entered={entered}>
       <div className="home-preview__copy">
         <Icon size={28} aria-hidden="true" />
-        <span className="home-mcp__eyebrow">Planned · Not yet available</span>
-        <h3>{title}</h3>
-        <p>{description}</p>
+        <span className="home-mcp__eyebrow">{t("home.planned.availability")}</span>
+        <h3>{t(`${copy}.title`)}</h3>
+        <p>{t(`${copy}.description`)}</p>
         <ul role="list">
           {capabilities.map((capability) => (
-            <li key={capability}>{capability}</li>
+            <li key={capability}>{t(`${copy}.capabilities.${capability}`)}</li>
           ))}
         </ul>
       </div>
       <div className="home-preview__gallery">
-        {previews.map(({ title, image, width, height, alt }) => (
-          <figure key={title} className="home-frame home-preview__frame">
-            <figcaption className="home-preview__caption">
-              <span>{title}</span>
-              <small>Design preview · Sample data</small>
-            </figcaption>
-            <HomeScreenshot
-              title={title}
-              image={image}
-              width={width}
-              height={height}
-              alt={alt}
-            />
-          </figure>
-        ))}
+        {previews.map(({ id: previewId, image, width, height }) => {
+          const previewCopy = `${copy}.previews.${previewId}`;
+          const title = t(`${previewCopy}.title`);
+          return (
+            <figure key={previewId} className="home-frame home-preview__frame">
+              <figcaption className="home-preview__caption">
+                <span>{title}</span>
+                <small>{t("home.planned.previewLabel")}</small>
+              </figcaption>
+              <HomeScreenshot
+                title={title}
+                image={image}
+                width={width}
+                height={height}
+                alt={t(`${previewCopy}.alt`)}
+              />
+            </figure>
+          );
+        })}
       </div>
     </article>
   );
 }
 
 export default function HomePlannedFeatures() {
+  const { t } = useLanguage();
+
   return (
     <section
       className="home-preview-section"
@@ -109,15 +102,11 @@ export default function HomePlannedFeatures() {
     >
       <div className="home-shell home-section">
         <div className="home-section-heading">
-          <h2 id="planned-features-title">Planned features.</h2>
-          <p>
-            Here's what I'd like to add to TrackHub next. These features are not
-            available yet. The design previews show how they could work using
-            sample data.
-          </p>
+          <h2 id="planned-features-title">{t("home.planned.title")}</h2>
+          <p>{t("home.planned.description")}</p>
         </div>
         {showcases.map((showcase) => (
-          <PlannedShowcase key={showcase.title} showcase={showcase} />
+          <PlannedShowcase key={showcase.id} showcase={showcase} />
         ))}
       </div>
     </section>

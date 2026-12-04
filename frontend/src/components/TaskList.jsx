@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/useLanguage.js";
 import TaskItem from "./TaskItem";
 
 function TaskList({
@@ -7,11 +8,13 @@ function TaskList({
   onPriorityChange,
   onDueDateChange,
 }) {
+  const { t } = useLanguage();
+
   return (
     <div className="space-y-3">
       {tasks.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">
-          No tasks found. Add a task to get started!
+          {t("tasks.empty")}
         </p>
       ) : (
         tasks.map((task) => (

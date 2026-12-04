@@ -2,65 +2,65 @@ import { Link } from "react-router-dom";
 import { ListTodo, Swords } from "lucide-react";
 import taskScreenshot from "@/assets/home/task-tracker.webp";
 import cocScreenshot from "@/assets/home/coc-tracker.webp";
+import { useLanguage } from "@/i18n/useLanguage.js";
 import HomeScreenshot from "./HomeScreenshot";
 import { useInViewOnce } from "./useInViewOnce";
 
 const modules = [
   {
-    title: "Task Tracker",
+    id: "tasks",
     href: "/tasks",
-    action: "Open Task Tracker",
+    actionKey: "home.hero.openTasks",
     icon: ListTodo,
     image: taskScreenshot,
     width: 1079,
     height: 1050,
-    alt: "Dark Task Tracker dashboard showing the completion percentage, task priorities, and due-date labels",
-    description: "Set priorities and due dates, then see your progress as you check off tasks. You can reopen a task when plans change.",
-    storage: "Your tasks are saved in PostgreSQL and tied to your account.",
   },
   {
-    title: "Clash of Clans Player Tracker",
+    id: "clash",
     href: "/coc",
-    action: "Open Player Tracker",
+    actionKey: "home.showcase.clash.action",
     icon: Swords,
     image: cocScreenshot,
     width: 723,
     height: 920,
-    alt: "Light Clash of Clans tracker showing two player cards and their village, combat, and donation statistics",
-    description: "Look up Home Village, Builder Base, combat and donation stats by player tag. You can save several cards without signing in.",
-    storage: "Saved cards stay in this browser. PostgreSQL keeps the latest successful lookup for each tag.",
   },
 ];
 
 function ShowcaseModule({ module }) {
+  const { t } = useLanguage();
   const [ref, entered] = useInViewOnce();
-  const Icon = module.icon;
+  const { id, href, actionKey, icon: Icon, image, width, height } = module;
+  const copy = `home.showcase.${id}`;
+  const title = t(`${copy}.title`);
 
   return (
     <article ref={ref} className="home-showcase__module" data-entered={entered}>
       <div className="home-showcase__copy">
         <Icon size={28} aria-hidden="true" />
-        <h3>{module.title}</h3>
-        <p>{module.description}</p>
-        <p className="home-showcase__storage">{module.storage}</p>
-        <Link className="home-action home-action--secondary" to={module.href}>{module.action}</Link>
+        <h3>{title}</h3>
+        <p>{t(`${copy}.description`)}</p>
+        <p className="home-showcase__storage">{t(`${copy}.storage`)}</p>
+        <Link className="home-action home-action--secondary" to={href}>{t(actionKey)}</Link>
       </div>
       <figure className="home-frame">
         <div className="home-frame__bar" aria-hidden="true">
           <span /><span /><span />
-          <small>{module.href}</small>
+          <small>{href}</small>
         </div>
-        <HomeScreenshot title={module.title} image={module.image} alt={module.alt} width={module.width} height={module.height} />
+        <HomeScreenshot title={title} image={image} alt={t(`${copy}.alt`)} width={width} height={height} />
       </figure>
     </article>
   );
 }
 
 export default function HomeShowcase() {
+  const { t } = useLanguage();
+
   return (
     <section className="home-shell home-section home-showcase" aria-labelledby="showcase-title">
-      <h2 id="showcase-title">Explore the trackers</h2>
-      {modules.map((module) => <ShowcaseModule key={module.href} module={module} />)}
+      <h2 id="showcase-title">{t("home.showcase.title")}</h2>
+      {modules.map((module) => <ShowcaseModule key={module.id} module={module} />)}
     </section>
   );
 }

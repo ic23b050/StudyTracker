@@ -1,43 +1,37 @@
+import { useId } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { getFormattingLocale } from "@/i18n/language.js";
+import { formatNumber } from "@/i18n/translate.js";
+import { useLanguage } from "@/i18n/useLanguage.js";
 
 function Stats({ total, completed, open }) {
+  const { language, t } = useLanguage();
+  const summaryId = useId();
   const completionRate = total === 0 ? 0 : Math.round((completed / total) * 100);
   const stats = [
-    {
-      title: "Total Tasks",
-      value: total,
-      description: "All your tasks",
-    },
-    {
-      title: "Completed",
-      value: completed,
-      description: "Successfully finished",
-    },
-    {
-      title: "Open",
-      value: open,
-      description: "Tasks remaining",
-    },
+    { key: "total", value: total },
+    { key: "completed", value: completed },
+    { key: "open", value: open },
   ];
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {stats.map((stat) => (
-        <Card key={stat.title}>
+      {stats.map(({ key, value }) => (
+        <Card key={key}>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              {stat.title}
+              {t(`tasks.stats.${key}.title`)}
             </CardTitle>
           </CardHeader>
 
           <CardContent>
             <div className="text-3xl font-bold tracking-tight">
-              {stat.value}
+              {formatNumber(language, value)}
             </div>
 
             <p className="mt-1 text-xs text-muted-foreground">
-              {stat.description}
+              {t(`tasks.stats.${key}.description`)}
             </p>
           </CardContent>
         </Card>
@@ -45,20 +39,26 @@ function Stats({ total, completed, open }) {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
-            Completion Rate
+            {t("tasks.stats.rate")}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="text-3xl font-bold tracking-tight">
-            {completionRate}%
+            {formatNumber(language, completionRate / 100, { style: "percent" })}
           </div>
           <Progress
             value={completionRate}
-            aria-label="Task completion rate"
+            locale={getFormattingLocale(language)}
+            aria-label={t("tasks.stats.rateLabel")}
+            aria-describedby={summaryId}
             className="mt-2"
           />
-          <p className="mt-1 text-xs text-muted-foreground">
-            {completed} of {total} {total === 1 ? "task" : "tasks"} completed
+          <p id={summaryId} className="mt-1 text-xs text-muted-foreground">
+            {t("tasks.stats.summary", {
+              count: total,
+              completed: formatNumber(language, completed),
+              total: formatNumber(language, total),
+            })}
           </p>
         </CardContent>
       </Card>
