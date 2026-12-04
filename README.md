@@ -6,6 +6,8 @@
 
 I built TrackHub as a personal full-stack project to put Java, Spring Boot, React, PostgreSQL, application security and deployment into practice. The **Task Tracker** lets you manage your own tasks, and the **Clash of Clans Tracker** lets you look up players by tag. Both support light and dark themes.
 
+TrackHub supports English and Austrian German through a custom React Context translation system. The language switcher remembers your selection in this browser.
+
 [GitHub repository](https://github.com/ic23b050/trackhub)
 
 ## Screenshots
@@ -157,7 +159,7 @@ From `frontend/`, run `npm run build` to write the production bundle to `dist/`,
 
 ## Testing
 
-The release checks recorded **133 passing automated tests**, with **112 backend tests** and **21 frontend tests**. ESLint reported zero errors and zero warnings, and the production build succeeded. Separately, I completed 20 manual browser regression checks. The production verification, including the authorization and recovery checks, is recorded in the [deployment guide](docs/DEPLOYMENT.md#completed-production-checks).
+The current test suite has **161 passing automated tests**, with **112 backend tests** and **49 frontend tests**. ESLint reported zero errors and zero warnings, and the production build succeeded. Separately, I completed 20 manual browser regression checks. The production verification, including the authorization and recovery checks, is recorded in the [deployment guide](docs/DEPLOYMENT.md#completed-production-checks).
 
 ### Backend
 
