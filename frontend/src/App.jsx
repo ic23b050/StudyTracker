@@ -13,8 +13,10 @@ import Home from "./pages/Home";
 import HomeFooter from "./components/home/HomeFooter";
 
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/i18n/useLanguage.js";
 
 function App() {
+  const { t } = useLanguage();
   const isHome = useLocation().pathname === "/";
   const {
     session,
@@ -57,7 +59,7 @@ function App() {
                 <div className="mx-auto flex max-w-md flex-col gap-5 pt-8">
                   <div className="flex justify-center">
                     <Button variant="outline" onClick={handleToggleMode}>
-                      {showRegister ? "Go to Login" : "Go to Register"}
+                      {t(showRegister ? "auth.goToLogin" : "auth.goToRegister")}
                     </Button>
                   </div>
 

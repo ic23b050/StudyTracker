@@ -3,15 +3,18 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants.js";
 import { Card } from "@/components/ui/card";
+import { useLanguage } from "@/i18n/useLanguage.js";
+import { LanguageToggle } from "./LanguageToggle";
 import { ModeToggle } from "./ModeToggle";
 
 const navigation = [
-  { to: "/", label: "Home" },
-  { to: "/tasks", label: "Task Tracker" },
-  { to: "/coc", label: "Clash of Clans" },
+  { to: "/", labelKey: "common.navigation.home" },
+  { to: "/tasks", labelKey: "common.navigation.tasks" },
+  { to: "/coc", labelKey: "common.navigation.clash" },
 ];
 
 function Header({ userName, hasSession, onLogout }) {
+  const { t } = useLanguage();
   const isHome = useLocation().pathname === "/";
   const headerRef = useRef(null);
 
@@ -46,7 +49,7 @@ function Header({ userName, hasSession, onLogout }) {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:p-3 focus:outline-2"
       >
-        Skip to content
+        {t("common.navigation.skip")}
       </a>
       <Card className={isHome ? "rounded-none border-b border-border bg-transparent py-0 ring-0" : "mb-6 p-4"}>
         <div className={isHome
@@ -55,12 +58,12 @@ function Header({ userName, hasSession, onLogout }) {
           <div>
             {isHome ? brand : <h1>{brand}</h1>}
             {userName && (
-              <p className="text-sm text-muted-foreground">Welcome, {userName}!</p>
+              <p className="text-sm text-muted-foreground">{t("common.welcome", { userName })}</p>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-1">
-              {navigation.map(({ to, label }) => (
+            <nav aria-label={t("common.navigation.label")} className="flex flex-wrap items-center gap-1">
+              {navigation.map(({ to, labelKey }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -70,12 +73,17 @@ function Header({ userName, hasSession, onLogout }) {
                     className: "h-10 px-2.5 text-sm sm:px-3",
                   })}
                 >
-                  {label}
+                  {t(labelKey)}
                 </NavLink>
               ))}
             </nav>
-            <ModeToggle />
-            {(userName || (isHome && hasSession)) && <Button variant="outline" onClick={onLogout}>Logout</Button>}
+            <div className="flex shrink-0 items-center gap-2">
+              <ModeToggle />
+              <LanguageToggle />
+            </div>
+            {(userName || (isHome && hasSession)) && (
+              <Button variant="outline" onClick={onLogout}>{t("common.logout")}</Button>
+            )}
           </div>
         </div>
       </Card>

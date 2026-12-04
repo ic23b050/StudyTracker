@@ -26,7 +26,7 @@ export default function useTasks(session) {
       .catch((failure) => {
         if (!scope.isCurrent()) return;
         setLoadStatus("unavailable");
-        if (!isCancel(failure)) setError("Failed to load tasks");
+        if (!isCancel(failure)) setError("tasks.errors.loadFailed");
       });
     return scope.dispose;
   }, [session]);
@@ -50,18 +50,18 @@ export default function useTasks(session) {
     } catch (failure) {
       if (!scope.isCurrent()) return;
       setRows((current) => current.filter((row) => row.task.id !== id));
-      if (!isCancel(failure)) setError("Failed to add task");
+      if (!isCancel(failure)) setError("tasks.errors.addFailed");
     }
   };
 
-  function updateTask(id, edit, send, errorMessage) {
+  function updateTask(id, edit, send, errorKey) {
     const scope = scopeRef.current;
     const row = rows.find((candidate) => candidate.task.id === id);
     if (!scope?.isCurrent() || !row || row.creating) return;
     if (row.edits.some((pending) => pending.type === "delete")) return;
     if (edit.field === "completed" && row.edits.some((pending) => pending.field === "completed")) return;
 
-    if (errorMessage) setError(null);
+    if (errorKey) setError(null);
     setRows((current) => appendTaskEdit(current, id, edit));
 
     return scope.enqueue(id, async () => {
@@ -73,7 +73,7 @@ export default function useTasks(session) {
       } catch (failure) {
         if (!scope.isCurrent()) return;
         setRows((current) => settleTaskEdit(current, id, edit));
-        if (errorMessage && !isCancel(failure)) setError(errorMessage);
+        if (errorKey && !isCancel(failure)) setError(errorKey);
       }
     });
   }
@@ -86,7 +86,7 @@ export default function useTasks(session) {
       id,
       { field: "completed", value: completed },
       () => API.put(`/tasks/${id}/completion`, { completed }),
-      "Failed to update task completion.",
+      "tasks.errors.completionFailed",
     );
   };
 

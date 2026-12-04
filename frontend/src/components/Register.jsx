@@ -12,75 +12,120 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useLanguage } from "@/i18n/useLanguage.js";
 
 function Register({ onRegister, error }) {
+  const { t } = useLanguage();
   const [username, setUsername] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
-  const [errorMessageNotSamePassword, setErrorNotSamePassword] =
-    React.useState("");
+  const [validationError, setValidationError] = React.useState(null);
+  const [pendingSubmissions, setPendingSubmissions] = React.useState(0);
 
-  const handleSubmit = (e) => {
+  function clearFieldError(id) {
+    setValidationError((current) => current?.field === id ? null : current);
+  }
+
+  function handleInvalid(e) {
+    e.preventDefault();
+    const firstInvalid = e.currentTarget.querySelector("input:invalid");
+    if (e.target !== firstInvalid) return;
+
+    setValidationError({ field: firstInvalid.id, key: "auth.validation.requiredField" });
+    firstInvalid.focus();
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      setErrorNotSamePassword("Passwords do not match");
+      setValidationError({ field: "confirmPassword", key: "auth.validation.passwordMismatch" });
       return;
     }
 
-    setErrorNotSamePassword("");
-    onRegister(username, password);
+    setValidationError(null);
+    setPendingSubmissions((count) => count + 1);
+    try {
+      await onRegister(username, password);
+    } finally {
+      setPendingSubmissions((count) => count - 1);
+    }
   };
+
+  const invalidField = validationError?.field;
 
   return (
     <div className="w-full">
       <Card className="w-full max-w-sm mx-auto gap-3 py-4">
         <CardHeader className="px-5 py-0">
-          <CardTitle className="text-xl">Create an Account</CardTitle>
-          <CardDescription className="text-xs">
-            Register to start organizing your learning tasks.
+          <CardTitle className="text-xl">
+            <h2 id="register-title">{t("auth.register.title")}</h2>
+          </CardTitle>
+          <CardDescription id="register-description" className="text-xs">
+            {t("auth.register.description")}
           </CardDescription>
         </CardHeader>
 
         <CardContent className="px-5 py-0">
-          <form onSubmit={handleSubmit} className="space-y-2.5">
+          <form
+            onSubmit={handleSubmit}
+            onInvalid={handleInvalid}
+            aria-labelledby="register-title"
+            aria-describedby="register-description"
+            className="space-y-2.5"
+          >
             <div className="space-y-1">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="username">{t("auth.fields.username")}</Label>
               <Input
                 id="username"
                 type="text"
-                placeholder="Enter your username"
+                autoComplete="username"
+                placeholder={t("auth.fields.usernamePlaceholder")}
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  clearFieldError(e.target.id);
+                }}
+                aria-invalid={invalidField === "username" || undefined}
+                aria-describedby={invalidField === "username" ? "registration-validation" : undefined}
                 className="h-8"
                 required
               />
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("auth.fields.password")}</Label>
               <Input
                 id="password"
                 type="password"
-                placeholder="Enter your password"
+                autoComplete="new-password"
+                placeholder={t("auth.fields.passwordPlaceholder")}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  clearFieldError(e.target.id);
+                }}
+                aria-invalid={invalidField === "password" || undefined}
+                aria-describedby={invalidField === "password" ? "registration-validation" : undefined}
                 className="h-8"
                 required
               />
             </div>
 
             <div className="space-y-1">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
+              <Label htmlFor="confirmPassword">{t("auth.fields.confirmPassword")}</Label>
               <Input
                 id="confirmPassword"
                 type="password"
-                placeholder="Confirm your password"
+                autoComplete="new-password"
+                placeholder={t("auth.fields.confirmPasswordPlaceholder")}
                 value={confirmPassword}
                 onChange={(e) => {
                   setConfirmPassword(e.target.value);
-                  setErrorNotSamePassword("");
+                  clearFieldError(e.target.id);
                 }}
+                aria-invalid={invalidField === "confirmPassword" || undefined}
+                aria-describedby={invalidField === "confirmPassword" ? "registration-validation" : undefined}
                 className="h-8"
                 required
               />
@@ -88,20 +133,22 @@ function Register({ onRegister, error }) {
 
             {error && (
               <Alert variant="destructive" className="py-2">
-                <AlertDescription>{error}</AlertDescription>
+                <AlertDescription>{t(error)}</AlertDescription>
               </Alert>
             )}
 
-            {errorMessageNotSamePassword && (
+            {validationError && (
               <Alert variant="destructive" className="py-2">
-                <AlertDescription>
-                  {errorMessageNotSamePassword}
+                <AlertDescription id="registration-validation">
+                  {t(validationError.key)}
                 </AlertDescription>
               </Alert>
             )}
 
             <Button type="submit" className="h-8 w-full">
-              Sign Up
+              <span aria-live="polite">
+                {t(pendingSubmissions > 0 ? "auth.register.submitting" : "auth.register.submit")}
+              </span>
             </Button>
           </form>
         </CardContent>

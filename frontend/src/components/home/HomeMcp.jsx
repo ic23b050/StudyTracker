@@ -1,11 +1,17 @@
-import { Braces, Cable, Layers3, ListTodo, LockKeyhole, MessageSquare, Monitor, Swords } from "lucide-react";
+import {
+  Braces,
+  Cable,
+  Layers3,
+  ListTodo,
+  LockKeyhole,
+  MessageSquare,
+  Monitor,
+  Swords,
+} from "lucide-react";
+import { useLanguage } from "@/i18n/useLanguage.js";
 import { useInViewOnce } from "./useInViewOnce";
 
-const prompts = [
-  "Organize my tasks for next week and prioritize my overdue work.",
-  "Summarize my productivity this month and show my longest streak.",
-  "Which of my troops and heroes still need upgrades?",
-];
+const prompts = ["planTasks", "summarizeProductivity", "findUpgrades"];
 
 function McpNode({ icon: Icon, title, detail }) {
   return (
@@ -20,36 +26,54 @@ function McpNode({ icon: Icon, title, detail }) {
 }
 
 function McpArchitecture() {
+  const { t } = useLanguage();
   const [ref, entered] = useInViewOnce();
 
   return (
-    <figure ref={ref} className="home-mcp__diagram" data-entered={entered} aria-labelledby="mcp-diagram-caption">
-      <figcaption id="mcp-diagram-caption">How both interfaces would connect</figcaption>
+    <figure
+      ref={ref}
+      className="home-mcp__diagram"
+      data-entered={entered}
+      aria-labelledby="mcp-diagram-caption"
+    >
+      <figcaption id="mcp-diagram-caption">
+        {t("home.mcp.diagram.caption")}
+      </figcaption>
       <p className="sr-only">
-        The web app uses the existing REST API. In the proposed architecture, compatible external AI assistants
-        would use an MCP server. Both paths apply access controls and use shared TrackHub business logic for
-        task management and player data.
+        {t("home.mcp.diagram.description")}
       </p>
       <div className="home-mcp__flow" aria-hidden="true">
         <div className="home-mcp__lane">
-          <span className="home-mcp__status">Existing</span>
-          <McpNode icon={Monitor} title="Web application" />
+          <span className="home-mcp__status">{t("home.mcp.diagram.existing")}</span>
+          <McpNode icon={Monitor} title={t("home.mcp.diagram.webApp")} />
           <span className="home-mcp__connection" />
-          <McpNode icon={Braces} title="REST API" detail="Session & task ownership" />
+          <McpNode
+            icon={Braces}
+            title="REST API"
+            detail={t("home.mcp.diagram.restDetail")}
+          />
           <span className="home-mcp__merge" />
         </div>
         <div className="home-mcp__lane home-mcp__lane--planned">
-          <span className="home-mcp__status">Planned</span>
-          <McpNode icon={MessageSquare} title="External AI assistants" />
+          <span className="home-mcp__status">{t("home.mcp.diagram.planned")}</span>
+          <McpNode icon={MessageSquare} title={t("home.mcp.diagram.assistants")} />
           <span className="home-mcp__connection" />
-          <McpNode icon={Cable} title="MCP server" detail="Linked account & scopes" />
+          <McpNode
+            icon={Cable}
+            title={t("home.mcp.diagram.server")}
+            detail={t("home.mcp.diagram.serverDetail")}
+          />
           <span className="home-mcp__merge" />
         </div>
         <div className="home-mcp__core">
-          <McpNode icon={Layers3} title="Shared TrackHub business logic" />
+          <McpNode icon={Layers3} title={t("home.mcp.diagram.services")} />
           <div className="home-mcp__capabilities">
-            <span><ListTodo size={17} /> Task management</span>
-            <span><Swords size={17} /> Player data</span>
+            <span>
+              <ListTodo size={17} /> {t("home.mcp.diagram.tasks")}
+            </span>
+            <span>
+              <Swords size={17} /> {t("home.mcp.diagram.players")}
+            </span>
           </div>
         </div>
       </div>
@@ -58,27 +82,34 @@ function McpArchitecture() {
 }
 
 export default function HomeMcp() {
+  const { t } = useLanguage();
+
   return (
     <section className="home-mcp" aria-labelledby="mcp-title">
       <div className="home-shell home-section">
         <div className="home-section-heading home-mcp__heading">
-          <p className="home-mcp__eyebrow">Planned · Model Context Protocol</p>
-          <h2 id="mcp-title">Beyond the browser.</h2>
-          <p>
-            One platform. Multiple ways to interact. A planned MCP integration would let compatible
-            AI assistants work with TrackHub through permissions you control.
+          <p className="home-mcp__eyebrow">
+            {t("home.planned.availability")} · Model Context Protocol
           </p>
+          <h2 id="mcp-title">{t("home.mcp.title")}</h2>
+          <p>{t("home.mcp.description")}</p>
         </div>
         <div className="home-mcp__body">
           <McpArchitecture />
           <div className="home-mcp__examples">
-            <h3>What you could ask</h3>
+            <h3>{t("home.mcp.examples")}</h3>
             <ul role="list">
-              {prompts.map((prompt) => <li key={prompt}><q>{prompt}</q></li>)}
+              {prompts.map((prompt) => (
+                <li key={prompt}>
+                  <q>{t(`home.mcp.prompts.${prompt}`)}</q>
+                </li>
+              ))}
             </ul>
             <p className="home-mcp__access">
               <LockKeyhole size={21} strokeWidth={1.75} aria-hidden="true" />
-              <span><strong>Access you control</strong> The plan includes secure account linking, scoped permissions, and the ability to revoke access.</span>
+              <span>
+                <strong>{t("home.mcp.accessTitle")}</strong> {t("home.mcp.accessDescription")}
+              </span>
             </p>
           </div>
         </div>

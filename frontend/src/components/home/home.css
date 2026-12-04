@@ -375,7 +375,12 @@ html:has(.home-header) {
   gap: .35rem;
 }
 
-.home-lightbox__toolbar button {
+.home-lightbox__toolbar > [role="group"] {
+  margin-inline-end: auto;
+  pointer-events: auto;
+}
+
+.home-lightbox__toolbar > button {
   display: grid;
   flex: 0 0 2.75rem;
   height: 2.75rem;
@@ -388,7 +393,7 @@ html:has(.home-header) {
   pointer-events: auto;
 }
 
-.home-lightbox__toolbar button:hover {
+.home-lightbox__toolbar > button:hover {
   background: var(--accent);
 }
 

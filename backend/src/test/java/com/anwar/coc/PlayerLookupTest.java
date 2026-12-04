@@ -347,7 +347,7 @@ class PlayerLookupTest {
 
   @Test
   void droppedConnectionIsNeverRetried(CapturedOutput output) throws Exception {
-    MockMvc mvc = endpoint(HttpExchange::close);
+    MockMvc mvc = endpoint(exchange -> exchange.close());
     assertProblem(mvc, 502, "CLASH_API_UNAVAILABLE", output);
     assertThat(upstreamCalls.get()).isEqualTo(1);
   }

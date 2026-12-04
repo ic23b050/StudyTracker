@@ -7,10 +7,13 @@ import HomeArchitecture from "@/components/home/HomeArchitecture";
 import HomeRoadmap from "@/components/home/HomeRoadmap";
 import HomeDeveloper from "@/components/home/HomeDeveloper";
 import { repositoryUrl } from "@/components/home/homeContent";
+import { useLanguage } from "@/i18n/useLanguage.js";
 import "@/components/home/home.css";
 import "@/components/home/home-previews.css";
 
 export default function Home() {
+  const { t } = useLanguage();
+
   return (
     <div className="trackhub-home">
       <section className="home-hero" aria-labelledby="home-title">
@@ -23,15 +26,15 @@ export default function Home() {
         <div className="home-shell home-hero__content">
           <p className="home-hero__brand"><span aria-hidden="true" />TrackHub</p>
           <h1 id="home-title">
-            Stay organized.<br />
-            <span>Track what matters.</span>
+            {t("home.hero.tasks")}<br />
+            <span>{t("home.hero.players")}</span>
           </h1>
           <p className="home-hero__description">
-            Manage your tasks, see your progress, and look up Clash of Clans player stats by tag.
+            {t("home.hero.description")}
           </p>
           <div className="home-hero__actions">
-            <Link className="home-action home-action--primary" to="/tasks">Open Task Tracker</Link>
-            <Link className="home-action home-action--secondary" to="/coc">Look up a player</Link>
+            <Link className="home-action home-action--primary" to="/tasks">{t("home.hero.openTasks")}</Link>
+            <Link className="home-action home-action--secondary" to="/coc">{t("home.hero.findPlayer")}</Link>
             <a className="home-action home-action--text" href={repositoryUrl}>
               GitHub
             </a>
