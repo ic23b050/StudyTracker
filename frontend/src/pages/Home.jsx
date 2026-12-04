@@ -23,11 +23,11 @@ export default function Home() {
         <div className="home-shell home-hero__content">
           <p className="home-hero__brand"><span aria-hidden="true" />TrackHub</p>
           <h1 id="home-title">
-            Stay organized.<br />
-            <span>Track what matters.</span>
+            Manage tasks.<br />
+            <span>Find players.</span>
           </h1>
           <p className="home-hero__description">
-            Manage your tasks, see your progress, and look up Clash of Clans player stats by tag.
+            TrackHub is my full-stack project for tracking task progress and looking up Clash of Clans stats by player tag.
           </p>
           <div className="home-hero__actions">
             <Link className="home-action home-action--primary" to="/tasks">Open Task Tracker</Link>

@@ -37,7 +37,7 @@ export default function HomeArchitecture() {
     <section ref={ref} className="home-shell home-section home-architecture" aria-labelledby="architecture-title">
       <div className="home-section-heading">
         <h2 id="architecture-title">Follow a request</h2>
-        <p>Explore how the browser, API, and data services work together. Select a node to see its role.</p>
+        <p>Pick a component to see what it does along the way.</p>
       </div>
       <div className="home-diagram" data-entered={entered}>
         <div className="home-diagram__flow" role="group" aria-label="Application components from browser to backend services">

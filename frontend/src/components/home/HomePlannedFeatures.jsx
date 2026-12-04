@@ -10,7 +10,8 @@ const showcases = [
   {
     title: "Calendar & Productivity",
     icon: CalendarDays,
-    description: "Plan the month ahead and see how your work adds up over the year.",
+    description:
+      "A calendar concept for planning tasks and looking back at what you’ve finished.",
     capabilities: [
       "Monthly task planning and an annual productivity overview",
       "Completion history and activity heatmaps",
@@ -36,7 +37,8 @@ const showcases = [
   {
     title: "Player Insights",
     icon: TrendingUp,
-    description: "Follow a Clash of Clans player’s development across upgrades and seasons.",
+    description:
+      "A preview of how player snapshots could show progress over time.",
     capabilities: [
       "Individual troop, hero, spell, pet and equipment levels",
       "Upgrade progression and timelines across historical player snapshots",
@@ -69,10 +71,13 @@ function PlannedShowcase({ showcase }) {
     <article ref={ref} className="home-preview" data-entered={entered}>
       <div className="home-preview__copy">
         <Icon size={28} aria-hidden="true" />
+        <span className="home-mcp__eyebrow">Planned · Not yet available</span>
         <h3>{title}</h3>
         <p>{description}</p>
         <ul role="list">
-          {capabilities.map((capability) => <li key={capability}>{capability}</li>)}
+          {capabilities.map((capability) => (
+            <li key={capability}>{capability}</li>
+          ))}
         </ul>
       </div>
       <div className="home-preview__gallery">
@@ -82,7 +87,13 @@ function PlannedShowcase({ showcase }) {
               <span>{title}</span>
               <small>Design preview · Sample data</small>
             </figcaption>
-            <HomeScreenshot title={title} image={image} width={width} height={height} alt={alt} />
+            <HomeScreenshot
+              title={title}
+              image={image}
+              width={width}
+              height={height}
+              alt={alt}
+            />
           </figure>
         ))}
       </div>
@@ -92,13 +103,22 @@ function PlannedShowcase({ showcase }) {
 
 export default function HomePlannedFeatures() {
   return (
-    <section className="home-preview-section" aria-labelledby="planned-features-title">
+    <section
+      className="home-preview-section"
+      aria-labelledby="planned-features-title"
+    >
       <div className="home-shell home-section">
         <div className="home-section-heading">
-          <h2 id="planned-features-title">What we’re designing next</h2>
-          <p>Design previews for planned additions to the Task Tracker and Clash of Clans Player Tracker.</p>
+          <h2 id="planned-features-title">Planned features.</h2>
+          <p>
+            Here's what I'd like to add to TrackHub next. These features are not
+            available yet. The design previews show how they could work using
+            sample data.
+          </p>
         </div>
-        {showcases.map((showcase) => <PlannedShowcase key={showcase.title} showcase={showcase} />)}
+        {showcases.map((showcase) => (
+          <PlannedShowcase key={showcase.title} showcase={showcase} />
+        ))}
       </div>
     </section>
   );

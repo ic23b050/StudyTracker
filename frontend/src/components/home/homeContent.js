@@ -15,7 +15,7 @@ export const repositoryUrl = "https://github.com/ic23b050/trackhub";
 
 export const developer = {
   name: "Muhammad Mudassar Anwar",
-  title: "Java & Full-Stack Developer",
+  title: "Java & Spring Boot",
   location: "Vienna, Austria",
   github: "https://github.com/ic23b050",
 };
@@ -23,46 +23,46 @@ export const developer = {
 export const metrics = [
   { value: 112, label: "Passing backend tests" },
   { value: 21, label: "Passing frontend tests" },
-  { value: 2, label: "Working tracker modules" },
+  { value: 2, label: "Live trackers" },
   { value: 3, label: "Flyway migrations" },
 ];
 
 export const engineering = [
   {
-    title: "Sessions & credentials",
+    title: "Sign-in & sessions",
     icon: KeyRound,
     description:
-      "Spring Security validates JWTs and passwords are hashed with BCrypt. The frontend ignores stale profile and expiry responses from earlier sessions.",
+      "Spring Security handles JWT authentication, and BCrypt hashes passwords. Late responses from earlier sessions can’t overwrite the current session.",
   },
   {
     title: "Task ownership",
     icon: ShieldCheck,
     description:
-      "Tasks are scoped to the signed-in account. The frontend cancels obsolete loads, orders changes per task, and rolls back only the failed change.",
+      "The API queries tasks by account, and I checked those boundaries in production. The UI applies edits right away and rolls back a failed change.",
   },
   {
-    title: "Resilient API integration",
+    title: "Clash of Clans API",
     icon: Network,
     description:
-      "Spring RestClient uses a server-side API key, configurable timeouts, structured error handling, and response validation before persistence.",
+      "The API key stays on the server. Spring RestClient uses timeouts, and the backend checks player data before saving it and returns structured errors.",
   },
   {
-    title: "Persistence & schema",
+    title: "Database & migrations",
     icon: Database,
     description:
-      "PostgreSQL stores accounts, tasks, and the latest player record per tag. Flyway manages the schema, and Hibernate validates it at startup.",
+      "PostgreSQL stores accounts, tasks and the latest player records. Flyway applies migrations, and Hibernate checks the schema at startup.",
   },
   {
-    title: "Automated verification",
+    title: "Tests & release checks",
     icon: FlaskConical,
     description:
-      "133 automated tests and all 20 final browser regression checks passed. Production builds succeeded, and ESLint reported zero errors and warnings.",
+      "133 automated tests passed, along with 20 manual browser checks. The production build succeeded, and ESLint reported zero findings.",
   },
   {
-    title: "Containerized delivery",
+    title: "Running in production",
     icon: Layers3,
     description:
-      "Docker Compose brings up the local stack. Nginx serves the SPA and proxies its API requests.",
+      "Docker Compose runs on an Ubuntu VPS behind Cloudflare Tunnel and HTTPS. Nginx is published on loopback. The API and database have no host ports.",
   },
 ];
 
@@ -105,38 +105,38 @@ export const stack = [
 export const architecture = {
   react: {
     title: "React",
-    role: "Browser SPA",
+    role: "Browser app",
     icon: Code2,
     detail:
-      "The browser renders both trackers, sends same-origin API requests, and keeps saved player cards in localStorage.",
+      "React displays both trackers, sends API requests to the same site and saves player cards in this browser.",
   },
   nginx: {
     title: "Nginx",
     role: "Reverse proxy",
     icon: Waypoints,
     detail:
-      "Nginx serves the built React app and passes requests under /api to Spring Boot.",
+      "Nginx serves the React app and forwards /api requests to Spring Boot. In production, it uses the visitor IP restored from Cloudflare for rate limits.",
   },
   spring: {
     title: "Spring Boot",
     role: "REST API",
     icon: Braces,
     detail:
-      "Spring Boot handles authentication and account-scoped tasks. It also calls the external Clash API and persists the latest player records.",
+      "Spring Boot handles sign-in and only queries tasks for the current account. It also fetches player stats and saves the latest records.",
   },
   postgres: {
     title: "PostgreSQL",
     role: "Database",
     icon: Database,
     detail:
-      "The database stores users, their tasks, and the latest player data per tag. Flyway handles migrations, and Hibernate checks the schema at startup.",
+      "PostgreSQL stores accounts, tasks and the latest player data for each tag. Flyway applies migrations before Hibernate checks the schema.",
   },
   clash: {
     title: "Clash of Clans",
     role: "External API",
     icon: Server,
     detail:
-      "Spring RestClient calls the Clash of Clans API over HTTPS with configurable timeouts and structured error handling. The API key stays on the server, and responses are validated before persistence.",
+      "Spring Boot fetches player stats over HTTPS with configurable timeouts. The API key stays on the server, and the app checks responses before saving them.",
   },
 };
 
@@ -144,28 +144,28 @@ export const roadmap = [
   {
     status: "Completed",
     items: [
-      "Core tracker functionality",
-      "Account authentication",
-      "Database migrations",
-      "Automated backend testing",
-      "Automated frontend testing",
-      "Light and dark themes",
-      "API resilience",
-      "Request rate limiting",
+      "Both trackers in light and dark themes",
+      "Sign-in and cross-account task checks",
+      "Public deployment with HTTPS",
+      "Key-only SSH and an SSH-only inbound firewall",
+      "Per-IP rate limiting in production",
+      "112 backend and 21 frontend tests",
+      "Daily PostgreSQL backup schedule with 14-day retention",
+      "Database restore and automatic recovery after reboot",
     ],
   },
   {
-    status: "In progress",
-    items: ["Production readiness", "Public deployment", "HTTPS"],
+    status: "Next on the server",
+    items: ["Verify the first overnight backup", "Verify retention as backups age", "Automate off-server copies and backup alerts"],
   },
   {
     status: "Planned",
     items: [
       "Task editing",
       "Recurring tasks",
-      "Calendar and productivity planning",
-      "Player statistics history",
-      "Account-synced player cards",
+      "Calendar, productivity history, habits and goals",
+      "Player progression and historical snapshots",
+      "Sync saved player cards across devices",
       "Scheduled refresh",
       "Model Context Protocol integration",
     ],
