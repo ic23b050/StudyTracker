@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the TrackHub database backup daily at 03:00 UTC
+
+[Timer]
+Unit=trackhub-backup.service
+OnCalendar=*-*-* 03:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

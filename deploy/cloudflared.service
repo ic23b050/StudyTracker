@@ -1,0 +1,12 @@
+[Unit]
+Description=Cloudflare Tunnel for TrackHub
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate run --token-file /etc/cloudflared/trackhub.token
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

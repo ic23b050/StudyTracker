@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+backup_dir=/var/backups/trackhub
+container=trackhub-db-1
+database=trackhub
+database_user=trackhub_user
+retention_days=14
+
+timestamp=$(date -u +%Y%m%d-%H%M%S)
+archive="$backup_dir/trackhub-auto-$timestamp.dump"
+temporary_archive=$(mktemp "$backup_dir/.trackhub-backup.XXXXXXXX")
+trap 'rm -f -- "$temporary_archive"' EXIT
+trap 'exit 1' HUP INT TERM
+
+docker exec "$container" pg_dump --no-password --format=custom \
+  --username="$database_user" --dbname="$database" > "$temporary_archive"
+docker exec -i "$container" pg_restore --list < "$temporary_archive" > /dev/null
+mv -T -- "$temporary_archive" "$archive"
+printf 'Created validated archive %s\n' "$archive"
+
+find "$backup_dir" -maxdepth 1 -type f \
+  -name 'trackhub-auto-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9].dump' \
+  ! -newermt "$retention_days days ago" -delete
