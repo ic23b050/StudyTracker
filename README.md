@@ -1,5 +1,7 @@
 # TrackHub
 
+[English](README.md) | [Deutsch](README.de.md)
+
 **Live site** · [https://mytrackhub.eu](https://mytrackhub.eu)
 
 I built TrackHub as a personal full-stack project to put Java, Spring Boot, React, PostgreSQL, application security and deployment into practice. The **Task Tracker** lets you manage your own tasks, and the **Clash of Clans Tracker** lets you look up players by tag. Both support light and dark themes.
@@ -39,9 +41,9 @@ I built TrackHub as a personal full-stack project to put Java, Spring Boot, Reac
 
 The two trackers and the production deployment are live. The homepage also shows two design previews built with sample data.
 
-- **Calendar & Productivity** explores monthly planning, an annual overview, task completion history and heatmaps, plus tracking for habits, goals, milestones and streaks.
-- **Player Insights** explores unit and equipment levels, upgrade progression, trophy and donation history, player snapshots and upgrade timelines.
-- **Model Context Protocol (MCP)** is a planned integration. The homepage sketches how an MCP server could give compatible AI assistants access to TrackHub through account linking, scoped permissions and user-controlled access.
+- **Calendar & Productivity** · Not yet available. The preview shows monthly planning, an annual overview, task completion history and heatmaps, along with habits, goals, milestones and streaks.
+- **Player Insights** · Not yet available. The preview shows unit and equipment levels, upgrade progression, trophy and donation history, player snapshots and upgrade timelines.
+- **Model Context Protocol (MCP)** · Planned, not yet available. The homepage sketches how an MCP server could give compatible AI assistants access to TrackHub. You would link your account and decide what an assistant can access.
 
 The visual prototypes live on `feature/calendar-view` and `feature/player-insights`. The live homepage shows their screenshots. Account sync for saved players, player snapshot history and scheduled refresh are still planned. On the infrastructure side, automated off-server backups and backup failure notifications are still pending.
 
@@ -83,7 +85,7 @@ The Clash client uses a **2-second timeout** for each connection lease, TCP conn
 
 ## Production deployment
 
-I deploy from `main` to a Contabo VPS running Ubuntu 24.04 LTS. Docker Compose runs Nginx, Spring Boot and PostgreSQL. Cloudflare handles public HTTPS and forwards requests through a tunnel to Nginx on the VPS loopback interface. The backend and database have no published host ports. SSH uses public-key authentication with root login, password authentication and keyboard-interactive authentication disabled. The host firewall allows only SSH inbound.
+I deploy from `main` to a Contabo VPS running Ubuntu 24.04 LTS. Docker Compose runs Nginx, Spring Boot and PostgreSQL. Cloudflare handles public HTTPS and forwards requests through a tunnel to Nginx on the VPS loopback interface. The backend and database have no published host ports. SSH uses public-key authentication with root login, password authentication and keyboard-interactive authentication disabled. The host firewall only permits inbound SSH connections on port 22/TCP.
 
 PostgreSQL backups are scheduled daily with 14-day retention. I restored a backup into a separate database and checked the restored data. I also rebooted the VPS and verified that TrackHub came back without manually starting its containers. In production, I checked that task lists and statistics stayed separate across accounts. Attempts to complete, reprioritize, reschedule or delete another account's task returned `404 TASK_NOT_FOUND`, and the original task stayed unchanged.
 
@@ -106,7 +108,7 @@ Use Docker Desktop or Docker Engine with the Compose plugin. The images build th
    docker compose --env-file .env ps
    ```
 
-3. Open the homepage and choose a tracker. If the backend is still starting, check `docker compose --env-file .env logs backend`. [http://localhost:5173](http://localhost:5173)
+3. Open the homepage and choose a tracker. If the backend is still starting or fails to start, check `docker compose --env-file .env logs backend`. [http://localhost:5173](http://localhost:5173)
 
 Nginx is published on loopback. The backend and database are reachable on the Compose network without published host ports.
 
@@ -116,21 +118,21 @@ Compose defaults to the project name `trackhub` and stores PostgreSQL data in `t
 
 Keep your populated `.env` out of version control. The repository has an [example environment file](.env.example).
 
-| Variable | Purpose |
-| --- | --- |
-| `COMPOSE_PROJECT_NAME` | Optional. Defaults to `trackhub`. Use `studytracker` to reuse the legacy volume. |
-| `POSTGRES_DB` | PostgreSQL database name. |
-| `POSTGRES_USER` | PostgreSQL login role used by Spring Boot. |
-| `POSTGRES_PASSWORD` | Password for the PostgreSQL role. |
-| `JWT_SECRET` | Random signing key. Use at least 32 bytes as UTF-8. For example, use the result of `openssl rand -base64 32`. |
-| `JWT_EXPIRATION` | Token lifetime in milliseconds. Defaults to `3600000` (one hour). |
-| `CLASH_API_KEY` | Server-side bearer key for the Clash of Clans API. |
+| Variable               | Purpose                                                                                                                                      |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `COMPOSE_PROJECT_NAME` | Optional. Defaults to `trackhub`. Use `studytracker` to reuse the legacy volume.                                                             |
+| `POSTGRES_DB`          | PostgreSQL database name.                                                                                                                    |
+| `POSTGRES_USER`        | PostgreSQL login role used by Spring Boot.                                                                                                   |
+| `POSTGRES_PASSWORD`    | Password for the PostgreSQL role.                                                                                                            |
+| `JWT_SECRET`           | Random signing key. Use at least 32 bytes as UTF-8. For example, use the result of `openssl rand -base64 32`.                                |
+| `JWT_EXPIRATION`       | Token lifetime in milliseconds. Defaults to `3600000` (one hour). Shorter lifetimes can reduce the risk associated with a compromised token. |
+| `CLASH_API_KEY`        | Server-side bearer key for the Clash of Clans API.                                                                                           |
 
 ## Development and builds
 
 ### Backend
 
-Use JDK 21. To run Spring Boot directly, provide a PostgreSQL database reachable from the host and export `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `JWT_SECRET`, and `CLASH_API_KEY`. For example, a host database named `studytrack` uses JDBC URL `jdbc:postgresql://localhost:5432/studytrack`. Compose maps the database values for container runs. The backend listens on port 8080 by default.
+Use JDK 21. To run Spring Boot directly, provide a PostgreSQL database reachable from the host and export `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `JWT_SECRET`, and `CLASH_API_KEY`. For example, a host database named `trackhub` uses JDBC URL `jdbc:postgresql://localhost:5432/trackhub`. Compose maps the database values for container runs. The backend listens on port 8080 by default.
 
 ```bash
 cd backend
@@ -199,6 +201,7 @@ trackhub/
 ├── deploy/                       # Production configuration templates
 ├── docs/
 │   ├── DEPLOYMENT.md             # Production setup and maintenance
+│   ├── DEPLOYMENT.de.md          # Production setup and maintenance (German)
 │   └── screenshots/              # Task and player tracker screenshots
 ├── .env.example                  # Local configuration template
 └── compose.yaml                  # Frontend, backend, and PostgreSQL services

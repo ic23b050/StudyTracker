@@ -1,5 +1,7 @@
 # TrackHub production deployment
 
+[English](DEPLOYMENT.md) | [Deutsch](DEPLOYMENT.de.md)
+
 I deployed TrackHub on a Contabo Cloud VPS with 4 vCPU, 8 GB RAM and a 100 GB SSD. It runs Ubuntu 24.04 LTS, Docker Engine, Docker Compose and a Cloudflare Tunnel managed by systemd. I deploy production releases from `main`. This guide records how I set up the server, why I made some of those choices, and how to reproduce and maintain the deployment. [https://mytrackhub.eu](https://mytrackhub.eu)
 
 ## Architecture
