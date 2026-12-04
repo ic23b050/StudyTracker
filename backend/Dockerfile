@@ -12,7 +12,7 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 COPY --from=build \
-    /app/target/trackhub-0.0.1-SNAPSHOT.jar \
+    /app/target/trackhub-1.0.0.jar \
     app.jar
 
 USER 10001:10001

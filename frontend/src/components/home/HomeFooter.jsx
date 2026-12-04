@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/i18n/useLanguage.js";
+import { version } from "../../../package.json";
 import { developer, repositoryUrl } from "./homeContent";
 
 export default function HomeFooter() {
@@ -22,6 +23,7 @@ export default function HomeFooter() {
           </div>
           <p>{attributionBeforeLink}<a href={developer.github}>{developer.name}</a>{attributionAfterLink}</p>
           <p>{t("home.footer.affiliation")}</p>
+          <p className="text-xs">v{version}</p>
         </div>
       </div>
     </footer>
